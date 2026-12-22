@@ -1,6 +1,6 @@
 # DocuMind — project status
 Updated: 2026-12-23
-Current phase: **7/8: offline evaluation, security hardening and demo retrieval optimization complete within available local scope. Live hosted/auth/Groq, neural-runtime validation and production release pending.** Next Phase 8.
+Current phase: **8/8: local release candidate and free read-only API deployed; public frontend and full cloud functionality pending.**
 
 ## Completed
 - Phase 1: architecture/schema/API/security design, project repo, health endpoint.
@@ -42,3 +42,10 @@ Local development workspace implemented. Next.js 16.5.3 / React / TypeScript / T
 - 56 selected offline tests passed in 50.54 s; one additional targeted mock Auth outage test passed in 4.24 s (57 across two runs). One TestClient dependency deprecation warning. Production frontend build and TypeScript passed. Actual neural, hosted Supabase, LLM provider, production load, and new full browser smoke tests not run. Historical Phase 4 model measurements retained, marked historical in evaluation UI.
 - Verified report: docs/phase7_results.md; raw metrics evals/phase7_workspace.json; security audit docs/phase7_audit.md; reproduction tests/evaluate_phase7.py. No deployment, paid resources, GitHub push, portfolio or resume change.
 - Next Phase 8: final release, live verification only with authorized free resources/credentials; learning guide and ZIP, deployment/portfolio only if verified. Hosted auth/storage/provider and offline neural validation remain explicit gates. 
+
+## Phase 8 — 2026-12-23
+- Version 0.8.0. Added explicit public-only FastAPI entry point; private endpoints reject requests even with valid local credentials. Sample startup warm-up and bounded shared read/query limits; frontend disables private sign-in/upload on public demo. Dedicated lean dependency lock excludes neural runtime. Local development retains private upload functionality.
+- Selected offline regression: 58 passed in 67.14 s (one TestClient dependency warning). Next.js production build/TypeScript passed. No new neural runtime, live LLM, Supabase or full browser regression claimed.
+- GitHub source published to https://github.com/Aman05cody/DocuMind (main, source commit 58ab9eba30d593b507f2abe208aaf854635ec7fd). Text files published; prior browser PNGs retained in local release archive.
+- Authorized Render Free compute, Singapore: https://documind-api-cyx4.onrender.com/health; deployment dep-dclcs5l6e07s73bfso60 live on the source commit. Actual HTTPS checks: health 200, config 200 (private disabled), 12 synthetic sample documents, retrieval POST 200 (actual thermistor excerpts, no generated answer), private documents and history 403 with supplied dummy token. No unrelated services changed. Free compute may sleep or hit shared quota.
+- Vercel Hobby frontend project creation via connector returned 403 Forbidden; CLI unavailable, browser dashboard requires sign-in. No verified public frontend at release packaging time. Portfolio/resume unchanged. Full private cloud deployment still requires a separate Supabase slot and live verification; neither existing Supabase project was modified. Groq key/live generation and neural runtime revalidation remain pending.
