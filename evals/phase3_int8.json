@@ -1,0 +1,35 @@
+{
+  "variant": "int8",
+  "model_key": "sentence-transformers/all-MiniLM-L6-v2@1110a243fdf4706b3f48f1d95db1a4f5529b4d41:int8:b941bf19f1f1283680f449fa6a7336bb5600bdcd5f84d10ddc5cd72218a0fd21:mean-l2-v1",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.11.18",
+  "weight_bytes": 23046789,
+  "shape": [
+    18,
+    384
+  ],
+  "load_ms": 522.06,
+  "batch_inference_total_ms": 199.2,
+  "mean_ms_per_text": 11.07,
+  "peak_rss_mib": 120.35,
+  "unit_norm_max_error": 5.960464477539063e-08,
+  "positive_wins": 6,
+  "pairs": 6,
+  "positive_cosines": [
+    0.6803598403930664,
+    0.6400036811828613,
+    0.7601287961006165,
+    0.48380395770072937,
+    0.49205851554870605,
+    0.5744901895523071
+  ],
+  "negative_cosines": [
+    0.022313445806503296,
+    -0.051954273134469986,
+    0.1128457635641098,
+    -0.02258949913084507,
+    0.03777599334716797,
+    0.05661477893590927
+  ],
+  "method": "One fresh Linux process, CPU, threads=1, batch=4, 18 short self-authored English texts; process RSS includes imports/model/encoding; no hosted memory or real-world retrieval claim."
+}

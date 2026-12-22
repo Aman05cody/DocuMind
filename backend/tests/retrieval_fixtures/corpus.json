@@ -1,0 +1,62 @@
+{
+ "lake_manual.md":{
+   "Sampling schedule":"Technicians collect surface-water samples at dawn on Monday and Thursday. Each sample is labeled with a station identifier and time before being taken to the lab.",
+   "Temperature probes":"The submerged thermistor logs water temperature once per hour. Measurements are transmitted every six hours to conserve battery power.",
+   "Probe calibration":"Place the thermistor in a stirred reference bath at 20 degrees Celsius. Reject readings if the difference from the reference is greater than 0.3 degrees."
+ },
+ "greenhouse_manual.md":{
+   "Irrigation schedule":"Drip irrigation runs at sunrise for twelve minutes on weekdays. The controller suspends watering after rainfall when the soil moisture reading is above the threshold.",
+   "Temperature probes":"Air temperature sensors log every ten minutes. A shaded enclosure prevents direct sunlight from biasing the thermometer.",
+   "Sensor calibration":"Compare humidity readings against a saturated salt reference. Record the offset and repeat after replacing the battery."
+ },
+ "expense_policy.md":{
+   "Travel allowance":"Employees can claim rail fares with the original ticket. An overnight trip permits hotel reimbursement up to 2500 rupees per night.",
+   "Meal claims":"Meals during approved travel may be reimbursed up to 450 rupees per day. Alcohol and personal snacks are excluded.",
+   "Claim deadlines":"Expense reports must be submitted within fourteen calendar days of the trip. The finance team does not accept late claims without written manager approval."
+ },
+ "library_policy.md":{
+   "Borrowing":"Students may borrow four books for twenty-one days. Renewals are available only when no other reader has reserved the title.",
+   "Late returns":"Overdue library items attract a fine of five rupees per day. Borrowing access is suspended until the outstanding balance is cleared.",
+   "Digital access":"Students sign in using their college credentials to read electronic journals. Off-campus readers connect through the authorized proxy."
+ },
+ "security_handbook.md":{
+   "Access isolation":"Every workspace record belongs to an owner. Row-level security rejects queries from accounts that do not own the workspace. The backend must verify a user's token.",
+   "File storage":"Original files live in private buckets. A short-lived signed address allows an authorized user to download a specific object without making it public.",
+   "Key rotation":"Rotate leaked credentials immediately and revoke old tokens. Never place privileged database keys in a browser bundle or public repository."
+ },
+ "operations_guide.md":{
+   "Service outage":"If an API stops responding, check the health endpoint and recent logs. Roll back the last release only if monitoring indicates that the deployment caused the failure.",
+   "Database backup":"Create encrypted snapshots each night and retain seven daily copies. Test restoration every month in a separate sandbox.",
+   "Incident reporting":"Record the incident start time, affected systems, and customer impact. Send a status update every thirty minutes until service is restored."
+ },
+ "warehouse_guide.md":{
+   "Inventory counts":"Warehouse staff count high-value stock every Friday and compare results against the inventory ledger. Discrepancies are investigated before adjustments.",
+   "Cold storage":"Keep refrigerated stock between two and eight degrees Celsius. Sensors send an alarm if the temperature leaves that range for more than five minutes.",
+   "Dispatch labels":"Each outbound carton must carry an order barcode and destination code. Scan the barcode at the loading bay to record departure."
+ },
+ "research_notes.md":{
+   "Duplicate files":"Calculate a SHA-256 fingerprint for the complete original file. Identical byte sequences produce the same digest, even when filenames differ.",
+   "Text segmentation":"Divide the normalized document into overlapping token windows. Preserve page identifiers and section names to support traceable source references.",
+   "Vector comparison":"Normalize embedding vectors to unit length. Their dot product equals cosine similarity, making semantic ranking efficient."
+ },
+ "course_rules.md":{
+   "Attendance":"Students need at least seventy-five percent attendance to qualify for the final examination. Medical exceptions require departmental approval.",
+   "Assignment deadlines":"Upload assignments before midnight on the due date. An approved extension must be requested before the deadline.",
+   "Assessment":"The final examination contributes sixty percent of the grade. Practical work contributes twenty percent and internal assessments contribute twenty percent."
+ },
+ "lab_safety.md":{
+   "Chemical storage":"Store acids and bases in separate labeled cabinets. Flammable solvents belong in an approved fire-resistant cabinet.",
+   "Equipment checks":"Inspect protective eyewear and gloves before starting practical work. Report damaged equipment to the laboratory supervisor.",
+   "Emergency response":"In an emergency, move to the designated assembly point and notify the laboratory supervisor. Do not re-enter until clearance is given."
+ },
+ "deployment_notes.md":{
+   "Memory limits":"A small free hosting instance has limited memory. Use one worker, small inference batches and a quantized model to reduce peak resident memory.",
+   "Cold start":"The free backend sleeps when idle. A request after inactivity may take longer while the process starts and loads model weights.",
+   "Service health":"The health endpoint confirms the process is running. A separate readiness check should verify database and inference availability."
+ },
+ "employee_handbook.md":{
+   "Leave requests":"Annual leave requests must be made at least seven working days in advance. Emergency leave may be requested on the same day.",
+   "Remote work":"Staff working off-site use the company VPN to reach internal systems. Personal devices must comply with the security policy.",
+   "Incident reporting":"Employees should report workplace accidents to their manager and human resources before the end of the shift."
+ }
+}

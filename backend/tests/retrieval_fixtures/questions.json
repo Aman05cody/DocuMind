@@ -1,0 +1,32 @@
+{
+ "tune":[
+  {"id":"T01","query":"How frequently do submerged lake sensors record heat levels?","relevant":["lake_manual.md|Temperature probes"]},
+  {"id":"T02","query":"SHA-256 fingerprint identical filenames","relevant":["research_notes.md|Duplicate files"]},
+  {"id":"T03","query":"What is the daily limit for food expenses during work trips?","relevant":["expense_policy.md|Meal claims"]},
+  {"id":"T04","query":"Who can see data belonging to another workspace?","relevant":["security_handbook.md|Access isolation"]},
+  {"id":"T05","query":"How does idle hosting affect first response time?","relevant":["deployment_notes.md|Cold start"]},
+  {"id":"T06","query":"How should outbound shipping boxes be identified?","relevant":["warehouse_guide.md|Dispatch labels"]}
+ ],
+ "test":[
+  {"id":"Q01","query":"On which two weekdays are surface water specimens picked up?","relevant":["lake_manual.md|Sampling schedule"]},
+  {"id":"Q02","query":"How much error is allowed when testing the underwater thermometer?","relevant":["lake_manual.md|Probe calibration"]},
+  {"id":"Q03","query":"When does the greenhouse stop watering plants after rain?","relevant":["greenhouse_manual.md|Irrigation schedule"]},
+  {"id":"Q04","query":"What method avoids solar heating of the greenhouse air sensor?","relevant":["greenhouse_manual.md|Temperature probes"]},
+  {"id":"Q05","query":"Maximum nightly room reimbursement for business travel","relevant":["expense_policy.md|Travel allowance"]},
+  {"id":"Q06","query":"How long after travelling can I file my expenses?","relevant":["expense_policy.md|Claim deadlines"]},
+  {"id":"Q07","query":"How many volumes can a learner check out at once?","relevant":["library_policy.md|Borrowing"]},
+  {"id":"Q08","query":"What happens to a borrower who has an unpaid overdue fee?","relevant":["library_policy.md|Late returns"]},
+  {"id":"Q09","query":"How can someone access electronic journals from outside campus?","relevant":["library_policy.md|Digital access"]},
+  {"id":"Q10","query":"How should users download confidential uploaded originals without exposing them?","relevant":["security_handbook.md|File storage"]},
+  {"id":"Q11","query":"What action is necessary after a secret is compromised?","relevant":["security_handbook.md|Key rotation"]},
+  {"id":"Q12","query":"How many daily encrypted database copies are kept and how often is recovery tested?","relevant":["operations_guide.md|Database backup"]},
+  {"id":"Q13","query":"Which temperature range is acceptable for chilled goods?","relevant":["warehouse_guide.md|Cold storage"]},
+  {"id":"Q14","query":"How does the system keep source locations when breaking text into passages?","relevant":["research_notes.md|Text segmentation"]},
+  {"id":"Q15","query":"What mathematical equivalence allows a unit embedding dot product to rank meaning?","relevant":["research_notes.md|Vector comparison"]},
+  {"id":"Q16","query":"Minimum attendance to sit the end semester examination","relevant":["course_rules.md|Attendance"]},
+  {"id":"Q17","query":"Where must acids and bases be kept?","relevant":["lab_safety.md|Chemical storage"]},
+  {"id":"Q18","query":"How many working days in advance should planned time off be requested?","relevant":["employee_handbook.md|Leave requests"]},
+  {"id":"Q19","query":"What documents describe how and when to report different kinds of incidents?","relevant":["operations_guide.md|Incident reporting","employee_handbook.md|Incident reporting"]},
+  {"id":"Q20","query":"Which manuals specify frequency of temperature logging for different sensor locations?","relevant":["lake_manual.md|Temperature probes","greenhouse_manual.md|Temperature probes"]}
+ ]
+}

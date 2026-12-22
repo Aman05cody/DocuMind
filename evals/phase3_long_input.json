@@ -1,0 +1,12 @@
+{
+  "variant": "int8",
+  "chunks": 9,
+  "vectors": 9,
+  "max_body_tokens": 200,
+  "total_ms": 1403.79,
+  "returned_results": 5,
+  "parent_peak_rss_mib": 166.54,
+  "largest_child_peak_rss_mib": 119.05,
+  "sum_of_separate_peaks_mib": 285.59,
+  "method": "Local Linux single process sequential ingestion + indexing + one query. Sum of separate peaks is conservative for these two processes, not measured simultaneous RSS, not deployed Render."
+}

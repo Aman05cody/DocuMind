@@ -1,0 +1,4933 @@
+{
+  "dataset": "Self-authored synthetic knowledge base; relevance labels authored before evaluation, not independently human validated",
+  "documents": 12,
+  "chunks": 36,
+  "tune_queries": 6,
+  "test_queries": 20,
+  "candidate_depth": 12,
+  "rrf_constant": 60,
+  "selection": "Tune-only Recall@5 then MRR@5 then lowest median latency",
+  "selected": "dense",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "peak_parent_rss_mib": 154.3,
+  "tune": {
+    "dense": {
+      "metrics": {
+        "1": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0
+        },
+        "3": {
+          "precision": 0.333333,
+          "recall": 1.0,
+          "mrr": 1.0
+        },
+        "5": {
+          "precision": 0.2,
+          "recall": 1.0,
+          "mrr": 1.0
+        }
+      },
+      "latency_ms": {
+        "median": 10.233,
+        "p95": 26.631
+      },
+      "queries": [
+        {
+          "id": "T01",
+          "query": "How frequently do submerged lake sensors record heat levels?",
+          "relevant": [
+            "lake_manual.md|Temperature probes"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.5636759996414185
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.4463709592819214
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 0.3872070908546448
+            },
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 0.3466046452522278
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 0.34230953454971313
+            }
+          ],
+          "elapsed_ms": 10.055,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T02",
+          "query": "SHA-256 fingerprint identical filenames",
+          "relevant": [
+            "research_notes.md|Duplicate files"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Duplicate files",
+              "score": 0.8088134527206421
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.3035944700241089
+            },
+            {
+              "label": "operations_guide.md|Database backup",
+              "score": 0.23940899968147278
+            },
+            {
+              "label": "research_notes.md|Text segmentation",
+              "score": 0.16180694103240967
+            },
+            {
+              "label": "lab_safety.md|Chemical storage",
+              "score": 0.1508476734161377
+            }
+          ],
+          "elapsed_ms": 10.412,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T03",
+          "query": "What is the daily limit for food expenses during work trips?",
+          "relevant": [
+            "expense_policy.md|Meal claims"
+          ],
+          "ranked": [
+            {
+              "label": "expense_policy.md|Meal claims",
+              "score": 0.5923891067504883
+            },
+            {
+              "label": "expense_policy.md|Travel allowance",
+              "score": 0.38429176807403564
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 0.23733210563659668
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": 0.2225869596004486
+            },
+            {
+              "label": "library_policy.md|Late returns",
+              "score": 0.1792984902858734
+            }
+          ],
+          "elapsed_ms": 8.981,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T04",
+          "query": "Who can see data belonging to another workspace?",
+          "relevant": [
+            "security_handbook.md|Access isolation"
+          ],
+          "ranked": [
+            {
+              "label": "security_handbook.md|Access isolation",
+              "score": 0.4832414388656616
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.2513393461704254
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.21420694887638092
+            },
+            {
+              "label": "library_policy.md|Digital access",
+              "score": 0.21304845809936523
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": 0.20077380537986755
+            }
+          ],
+          "elapsed_ms": 9.639,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T05",
+          "query": "How does idle hosting affect first response time?",
+          "relevant": [
+            "deployment_notes.md|Cold start"
+          ],
+          "ranked": [
+            {
+              "label": "deployment_notes.md|Cold start",
+              "score": 0.44869446754455566
+            },
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": 0.3020094037055969
+            },
+            {
+              "label": "operations_guide.md|Incident reporting",
+              "score": 0.28995266556739807
+            },
+            {
+              "label": "deployment_notes.md|Memory limits",
+              "score": 0.2715893089771271
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 0.2474895417690277
+            }
+          ],
+          "elapsed_ms": 22.149,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T06",
+          "query": "How should outbound shipping boxes be identified?",
+          "relevant": [
+            "warehouse_guide.md|Dispatch labels"
+          ],
+          "ranked": [
+            {
+              "label": "warehouse_guide.md|Dispatch labels",
+              "score": 0.45101433992385864
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": 0.1895177960395813
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": 0.16511502861976624
+            },
+            {
+              "label": "lab_safety.md|Chemical storage",
+              "score": 0.15572287142276764
+            },
+            {
+              "label": "warehouse_guide.md|Inventory counts",
+              "score": 0.14942649006843567
+            }
+          ],
+          "elapsed_ms": 26.631,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        }
+      ]
+    },
+    "keyword": {
+      "metrics": {
+        "1": {
+          "precision": 0.833333,
+          "recall": 0.833333,
+          "mrr": 0.833333
+        },
+        "3": {
+          "precision": 0.333333,
+          "recall": 1.0,
+          "mrr": 0.916667
+        },
+        "5": {
+          "precision": 0.2,
+          "recall": 1.0,
+          "mrr": 0.916667
+        }
+      },
+      "latency_ms": {
+        "median": 2.752,
+        "p95": 4.728
+      },
+      "queries": [
+        {
+          "id": "T01",
+          "query": "How frequently do submerged lake sensors record heat levels?",
+          "relevant": [
+            "lake_manual.md|Temperature probes"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 3.262195115235228
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 2.810668728615666
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 2.4757277514981633
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 2.1172765841581165
+            },
+            {
+              "label": "operations_guide.md|Incident reporting",
+              "score": 1.9653391282849766
+            }
+          ],
+          "elapsed_ms": 3.415,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T02",
+          "query": "SHA-256 fingerprint identical filenames",
+          "relevant": [
+            "research_notes.md|Duplicate files"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Duplicate files",
+              "score": 15.72573126978843
+            }
+          ],
+          "elapsed_ms": 2.098,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T03",
+          "query": "What is the daily limit for food expenses during work trips?",
+          "relevant": [
+            "expense_policy.md|Meal claims"
+          ],
+          "ranked": [
+            {
+              "label": "operations_guide.md|Database backup",
+              "score": 3.324048533852751
+            },
+            {
+              "label": "expense_policy.md|Meal claims",
+              "score": 3.262195115235228
+            },
+            {
+              "label": "lab_safety.md|Equipment checks",
+              "score": 2.4665245077533844
+            },
+            {
+              "label": "course_rules.md|Assessment",
+              "score": 2.3288343043570894
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": 2.286291323154355
+            }
+          ],
+          "elapsed_ms": 2.008,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 0.5
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 0.5
+            }
+          }
+        },
+        {
+          "id": "T04",
+          "query": "Who can see data belonging to another workspace?",
+          "relevant": [
+            "security_handbook.md|Access isolation"
+          ],
+          "ranked": [
+            {
+              "label": "security_handbook.md|Access isolation",
+              "score": 3.987738089474572
+            }
+          ],
+          "elapsed_ms": 4.728,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T05",
+          "query": "How does idle hosting affect first response time?",
+          "relevant": [
+            "deployment_notes.md|Cold start"
+          ],
+          "ranked": [
+            {
+              "label": "deployment_notes.md|Cold start",
+              "score": 3.145146253957686
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": 3.0897161306829743
+            },
+            {
+              "label": "deployment_notes.md|Memory limits",
+              "score": 3.036205973191993
+            },
+            {
+              "label": "operations_guide.md|Incident reporting",
+              "score": 2.60897289958544
+            },
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 2.355431442037245
+            }
+          ],
+          "elapsed_ms": 2.874,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T06",
+          "query": "How should outbound shipping boxes be identified?",
+          "relevant": [
+            "warehouse_guide.md|Dispatch labels"
+          ],
+          "ranked": [
+            {
+              "label": "warehouse_guide.md|Dispatch labels",
+              "score": 3.145146253957686
+            },
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": 2.810668728615666
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": 2.757376554688263
+            }
+          ],
+          "elapsed_ms": 2.63,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        }
+      ]
+    },
+    "hybrid": {
+      "metrics": {
+        "1": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0
+        },
+        "3": {
+          "precision": 0.333333,
+          "recall": 1.0,
+          "mrr": 1.0
+        },
+        "5": {
+          "precision": 0.2,
+          "recall": 1.0,
+          "mrr": 1.0
+        }
+      },
+      "latency_ms": {
+        "median": 14.119,
+        "p95": 24.385
+      },
+      "queries": [
+        {
+          "id": "T01",
+          "query": "How frequently do submerged lake sensors record heat levels?",
+          "relevant": [
+            "lake_manual.md|Temperature probes"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.03225806451612903
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 0.03149801587301587
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 0.03125763125763126
+            },
+            {
+              "label": "operations_guide.md|Incident reporting",
+              "score": 0.030090497737556562
+            }
+          ],
+          "elapsed_ms": 12.149,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T02",
+          "query": "SHA-256 fingerprint identical filenames",
+          "relevant": [
+            "research_notes.md|Duplicate files"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Duplicate files",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "operations_guide.md|Database backup",
+              "score": 0.015873015873015872
+            },
+            {
+              "label": "research_notes.md|Text segmentation",
+              "score": 0.015625
+            },
+            {
+              "label": "lab_safety.md|Chemical storage",
+              "score": 0.015384615384615385
+            }
+          ],
+          "elapsed_ms": 11.821,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T03",
+          "query": "What is the daily limit for food expenses during work trips?",
+          "relevant": [
+            "expense_policy.md|Meal claims"
+          ],
+          "ranked": [
+            {
+              "label": "expense_policy.md|Meal claims",
+              "score": 0.03252247488101534
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": 0.029877369007803793
+            },
+            {
+              "label": "operations_guide.md|Database backup",
+              "score": 0.01639344262295082
+            },
+            {
+              "label": "expense_policy.md|Travel allowance",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 0.015873015873015872
+            }
+          ],
+          "elapsed_ms": 18.848,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T04",
+          "query": "Who can see data belonging to another workspace?",
+          "relevant": [
+            "security_handbook.md|Access isolation"
+          ],
+          "ranked": [
+            {
+              "label": "security_handbook.md|Access isolation",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.015873015873015872
+            },
+            {
+              "label": "library_policy.md|Digital access",
+              "score": 0.015625
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": 0.015384615384615385
+            }
+          ],
+          "elapsed_ms": 24.385,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T05",
+          "query": "How does idle hosting affect first response time?",
+          "relevant": [
+            "deployment_notes.md|Cold start"
+          ],
+          "ranked": [
+            {
+              "label": "deployment_notes.md|Cold start",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "operations_guide.md|Incident reporting",
+              "score": 0.03149801587301587
+            },
+            {
+              "label": "deployment_notes.md|Memory limits",
+              "score": 0.03149801587301587
+            },
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 0.029877369007803793
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": 0.016129032258064516
+            }
+          ],
+          "elapsed_ms": 16.089,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T06",
+          "query": "How should outbound shipping boxes be identified?",
+          "relevant": [
+            "warehouse_guide.md|Dispatch labels"
+          ],
+          "ranked": [
+            {
+              "label": "warehouse_guide.md|Dispatch labels",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": 0.015873015873015872
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": 0.015873015873015872
+            }
+          ],
+          "elapsed_ms": 8.708,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        }
+      ]
+    },
+    "rerank": {
+      "metrics": {
+        "1": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "mrr": 1.0
+        },
+        "3": {
+          "precision": 0.333333,
+          "recall": 1.0,
+          "mrr": 1.0
+        },
+        "5": {
+          "precision": 0.2,
+          "recall": 1.0,
+          "mrr": 1.0
+        }
+      },
+      "latency_ms": {
+        "median": 211.483,
+        "p95": 339.748
+      },
+      "queries": [
+        {
+          "id": "T01",
+          "query": "How frequently do submerged lake sensors record heat levels?",
+          "relevant": [
+            "lake_manual.md|Temperature probes"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": -4.80293083190918
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": -7.4534149169921875
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": -9.690265655517578
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": -9.964212417602539
+            },
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": -11.331424713134766
+            }
+          ],
+          "elapsed_ms": 228.255,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T02",
+          "query": "SHA-256 fingerprint identical filenames",
+          "relevant": [
+            "research_notes.md|Duplicate files"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Duplicate files",
+              "score": 9.08459758758545
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": -11.596086502075195
+            },
+            {
+              "label": "research_notes.md|Vector comparison",
+              "score": -11.65012264251709
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": -11.712326049804688
+            },
+            {
+              "label": "research_notes.md|Text segmentation",
+              "score": -11.74254035949707
+            }
+          ],
+          "elapsed_ms": 212.446,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T03",
+          "query": "What is the daily limit for food expenses during work trips?",
+          "relevant": [
+            "expense_policy.md|Meal claims"
+          ],
+          "ranked": [
+            {
+              "label": "expense_policy.md|Meal claims",
+              "score": -6.967187881469727
+            },
+            {
+              "label": "expense_policy.md|Travel allowance",
+              "score": -10.294212341308594
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": -11.062223434448242
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": -11.306958198547363
+            },
+            {
+              "label": "deployment_notes.md|Memory limits",
+              "score": -11.761911392211914
+            }
+          ],
+          "elapsed_ms": 196.689,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T04",
+          "query": "Who can see data belonging to another workspace?",
+          "relevant": [
+            "security_handbook.md|Access isolation"
+          ],
+          "ranked": [
+            {
+              "label": "security_handbook.md|Access isolation",
+              "score": -5.840505599975586
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": -11.914262771606445
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": -11.926031112670898
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": -11.929625511169434
+            },
+            {
+              "label": "operations_guide.md|Database backup",
+              "score": -11.968810081481934
+            }
+          ],
+          "elapsed_ms": 210.52,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T05",
+          "query": "How does idle hosting affect first response time?",
+          "relevant": [
+            "deployment_notes.md|Cold start"
+          ],
+          "ranked": [
+            {
+              "label": "deployment_notes.md|Cold start",
+              "score": -8.00433349609375
+            },
+            {
+              "label": "operations_guide.md|Incident reporting",
+              "score": -9.769038200378418
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": -11.118865013122559
+            },
+            {
+              "label": "deployment_notes.md|Memory limits",
+              "score": -11.27337646484375
+            },
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": -11.406578063964844
+            }
+          ],
+          "elapsed_ms": 339.748,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "T06",
+          "query": "How should outbound shipping boxes be identified?",
+          "relevant": [
+            "warehouse_guide.md|Dispatch labels"
+          ],
+          "ranked": [
+            {
+              "label": "warehouse_guide.md|Dispatch labels",
+              "score": -5.198859214782715
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": -11.767555236816406
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": -11.79815673828125
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": -11.831653594970703
+            },
+            {
+              "label": "research_notes.md|Text segmentation",
+              "score": -11.844907760620117
+            }
+          ],
+          "elapsed_ms": 203.089,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        }
+      ]
+    }
+  },
+  "test": {
+    "dense": {
+      "metrics": {
+        "1": {
+          "precision": 0.95,
+          "recall": 0.9,
+          "mrr": 0.95
+        },
+        "3": {
+          "precision": 0.366667,
+          "recall": 1.0,
+          "mrr": 0.975
+        },
+        "5": {
+          "precision": 0.22,
+          "recall": 1.0,
+          "mrr": 0.975
+        }
+      },
+      "latency_ms": {
+        "median": 17.718,
+        "p95": 43.876
+      },
+      "queries": [
+        {
+          "id": "Q01",
+          "query": "On which two weekdays are surface water specimens picked up?",
+          "relevant": [
+            "lake_manual.md|Sampling schedule"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 0.6791704297065735
+            },
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": 0.3165223002433777
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.28174805641174316
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": 0.21048158407211304
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 0.20884525775909424
+            }
+          ],
+          "elapsed_ms": 15.687,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q02",
+          "query": "How much error is allowed when testing the underwater thermometer?",
+          "relevant": [
+            "lake_manual.md|Probe calibration"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.4723375737667084
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": 0.4652356207370758
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.4021104574203491
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 0.333417147397995
+            },
+            {
+              "label": "lab_safety.md|Equipment checks",
+              "score": 0.3324460983276367
+            }
+          ],
+          "elapsed_ms": 21.652,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 0.5
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 0.5
+            }
+          }
+        },
+        {
+          "id": "Q03",
+          "query": "When does the greenhouse stop watering plants after rain?",
+          "relevant": [
+            "greenhouse_manual.md|Irrigation schedule"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": 0.5280210971832275
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": 0.27587565779685974
+            },
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 0.24452298879623413
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.2101760357618332
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 0.20464208722114563
+            }
+          ],
+          "elapsed_ms": 40.456,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q04",
+          "query": "What method avoids solar heating of the greenhouse air sensor?",
+          "relevant": [
+            "greenhouse_manual.md|Temperature probes"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.6208249926567078
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 0.31032466888427734
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.292391836643219
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 0.2564990222454071
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": 0.23728303611278534
+            }
+          ],
+          "elapsed_ms": 15.743,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q05",
+          "query": "Maximum nightly room reimbursement for business travel",
+          "relevant": [
+            "expense_policy.md|Travel allowance"
+          ],
+          "ranked": [
+            {
+              "label": "expense_policy.md|Travel allowance",
+              "score": 0.5582960844039917
+            },
+            {
+              "label": "expense_policy.md|Meal claims",
+              "score": 0.458000123500824
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 0.3047807216644287
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": 0.27615004777908325
+            },
+            {
+              "label": "library_policy.md|Late returns",
+              "score": 0.2506311535835266
+            }
+          ],
+          "elapsed_ms": 9.258,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q06",
+          "query": "How long after travelling can I file my expenses?",
+          "relevant": [
+            "expense_policy.md|Claim deadlines"
+          ],
+          "ranked": [
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": 0.5212041139602661
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 0.32549750804901123
+            },
+            {
+              "label": "expense_policy.md|Travel allowance",
+              "score": 0.27625221014022827
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": 0.26276063919067383
+            },
+            {
+              "label": "expense_policy.md|Meal claims",
+              "score": 0.2459467053413391
+            }
+          ],
+          "elapsed_ms": 11.114,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q07",
+          "query": "How many volumes can a learner check out at once?",
+          "relevant": [
+            "library_policy.md|Borrowing"
+          ],
+          "ranked": [
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": 0.4580042064189911
+            },
+            {
+              "label": "library_policy.md|Digital access",
+              "score": 0.25996872782707214
+            },
+            {
+              "label": "course_rules.md|Assessment",
+              "score": 0.24873089790344238
+            },
+            {
+              "label": "library_policy.md|Late returns",
+              "score": 0.1936473250389099
+            },
+            {
+              "label": "deployment_notes.md|Memory limits",
+              "score": 0.19210505485534668
+            }
+          ],
+          "elapsed_ms": 13.128,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q08",
+          "query": "What happens to a borrower who has an unpaid overdue fee?",
+          "relevant": [
+            "library_policy.md|Late returns"
+          ],
+          "ranked": [
+            {
+              "label": "library_policy.md|Late returns",
+              "score": 0.4552326202392578
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": 0.32447004318237305
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": 0.2849500775337219
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": 0.24904568493366241
+            },
+            {
+              "label": "operations_guide.md|Incident reporting",
+              "score": 0.1788548231124878
+            }
+          ],
+          "elapsed_ms": 43.876,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q09",
+          "query": "How can someone access electronic journals from outside campus?",
+          "relevant": [
+            "library_policy.md|Digital access"
+          ],
+          "ranked": [
+            {
+              "label": "library_policy.md|Digital access",
+              "score": 0.7220129370689392
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": 0.2791479229927063
+            },
+            {
+              "label": "lab_safety.md|Chemical storage",
+              "score": 0.1906382441520691
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.1831774115562439
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": 0.17111672461032867
+            }
+          ],
+          "elapsed_ms": 32.642,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q10",
+          "query": "How should users download confidential uploaded originals without exposing them?",
+          "relevant": [
+            "security_handbook.md|File storage"
+          ],
+          "ranked": [
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.5045610070228577
+            },
+            {
+              "label": "research_notes.md|Duplicate files",
+              "score": 0.2773360013961792
+            },
+            {
+              "label": "operations_guide.md|Database backup",
+              "score": 0.2761211097240448
+            },
+            {
+              "label": "library_policy.md|Digital access",
+              "score": 0.20041128993034363
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": 0.19498178362846375
+            }
+          ],
+          "elapsed_ms": 18.078,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q11",
+          "query": "What action is necessary after a secret is compromised?",
+          "relevant": [
+            "security_handbook.md|Key rotation"
+          ],
+          "ranked": [
+            {
+              "label": "security_handbook.md|Key rotation",
+              "score": 0.2765909731388092
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": 0.1788865029811859
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.15358805656433105
+            },
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": 0.13525022566318512
+            },
+            {
+              "label": "research_notes.md|Duplicate files",
+              "score": 0.1225631907582283
+            }
+          ],
+          "elapsed_ms": 17.359,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q12",
+          "query": "How many daily encrypted database copies are kept and how often is recovery tested?",
+          "relevant": [
+            "operations_guide.md|Database backup"
+          ],
+          "ranked": [
+            {
+              "label": "operations_guide.md|Database backup",
+              "score": 0.6886564493179321
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": 0.2579978108406067
+            },
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 0.2176046073436737
+            },
+            {
+              "label": "research_notes.md|Duplicate files",
+              "score": 0.21180333197116852
+            },
+            {
+              "label": "security_handbook.md|Key rotation",
+              "score": 0.2051018476486206
+            }
+          ],
+          "elapsed_ms": 47.504,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q13",
+          "query": "Which temperature range is acceptable for chilled goods?",
+          "relevant": [
+            "warehouse_guide.md|Cold storage"
+          ],
+          "ranked": [
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 0.5819057822227478
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": 0.3593829274177551
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.2369595468044281
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.23693576455116272
+            },
+            {
+              "label": "lab_safety.md|Chemical storage",
+              "score": 0.20875757932662964
+            }
+          ],
+          "elapsed_ms": 29.332,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q14",
+          "query": "How does the system keep source locations when breaking text into passages?",
+          "relevant": [
+            "research_notes.md|Text segmentation"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Text segmentation",
+              "score": 0.48185330629348755
+            },
+            {
+              "label": "research_notes.md|Duplicate files",
+              "score": 0.20315250754356384
+            },
+            {
+              "label": "warehouse_guide.md|Dispatch labels",
+              "score": 0.197831392288208
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.16447418928146362
+            },
+            {
+              "label": "research_notes.md|Vector comparison",
+              "score": 0.1606067419052124
+            }
+          ],
+          "elapsed_ms": 13.506,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q15",
+          "query": "What mathematical equivalence allows a unit embedding dot product to rank meaning?",
+          "relevant": [
+            "research_notes.md|Vector comparison"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Vector comparison",
+              "score": 0.6677732467651367
+            },
+            {
+              "label": "course_rules.md|Assessment",
+              "score": 0.06685449182987213
+            },
+            {
+              "label": "lab_safety.md|Equipment checks",
+              "score": 0.05490389093756676
+            },
+            {
+              "label": "security_handbook.md|Key rotation",
+              "score": 0.05123618617653847
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": 0.05122740566730499
+            }
+          ],
+          "elapsed_ms": 12.283,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q16",
+          "query": "Minimum attendance to sit the end semester examination",
+          "relevant": [
+            "course_rules.md|Attendance"
+          ],
+          "ranked": [
+            {
+              "label": "course_rules.md|Attendance",
+              "score": 0.6552175283432007
+            },
+            {
+              "label": "course_rules.md|Assessment",
+              "score": 0.33149611949920654
+            },
+            {
+              "label": "library_policy.md|Late returns",
+              "score": 0.2546921372413635
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": 0.2430538684129715
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": 0.2223823070526123
+            }
+          ],
+          "elapsed_ms": 20.961,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q17",
+          "query": "Where must acids and bases be kept?",
+          "relevant": [
+            "lab_safety.md|Chemical storage"
+          ],
+          "ranked": [
+            {
+              "label": "lab_safety.md|Chemical storage",
+              "score": 0.4774455726146698
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 0.2374090999364853
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": 0.2147834450006485
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.18260221183300018
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": 0.15379275381565094
+            }
+          ],
+          "elapsed_ms": 25.406,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q18",
+          "query": "How many working days in advance should planned time off be requested?",
+          "relevant": [
+            "employee_handbook.md|Leave requests"
+          ],
+          "ranked": [
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 0.5433374643325806
+            },
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": 0.35340625047683716
+            },
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 0.3223969638347626
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": 0.3079838156700134
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": 0.28240591287612915
+            }
+          ],
+          "elapsed_ms": 21.796,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q19",
+          "query": "What documents describe how and when to report different kinds of incidents?",
+          "relevant": [
+            "operations_guide.md|Incident reporting",
+            "employee_handbook.md|Incident reporting"
+          ],
+          "ranked": [
+            {
+              "label": "operations_guide.md|Incident reporting",
+              "score": 0.4843437075614929
+            },
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": 0.4673207998275757
+            },
+            {
+              "label": "lab_safety.md|Equipment checks",
+              "score": 0.31658920645713806
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": 0.21529343724250793
+            },
+            {
+              "label": "research_notes.md|Text segmentation",
+              "score": 0.20564137399196625
+            }
+          ],
+          "elapsed_ms": 15.226,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q20",
+          "query": "Which manuals specify frequency of temperature logging for different sensor locations?",
+          "relevant": [
+            "lake_manual.md|Temperature probes",
+            "greenhouse_manual.md|Temperature probes"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.5532300472259521
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.5419005155563354
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 0.4401324391365051
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 0.4288506507873535
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": 0.38827455043792725
+            }
+          ],
+          "elapsed_ms": 13.61,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        }
+      ]
+    },
+    "keyword": {
+      "metrics": {
+        "1": {
+          "precision": 0.7,
+          "recall": 0.7,
+          "mrr": 0.7
+        },
+        "3": {
+          "precision": 0.283333,
+          "recall": 0.775,
+          "mrr": 0.75
+        },
+        "5": {
+          "precision": 0.17,
+          "recall": 0.775,
+          "mrr": 0.75
+        }
+      },
+      "latency_ms": {
+        "median": 2.823,
+        "p95": 12.684
+      },
+      "queries": [
+        {
+          "id": "Q01",
+          "query": "On which two weekdays are surface water specimens picked up?",
+          "relevant": [
+            "lake_manual.md|Sampling schedule"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 5.194930609527537
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 2.9845177252246637
+            },
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": 2.9345598959741577
+            },
+            {
+              "label": "expense_policy.md|Meal claims",
+              "score": 2.7060676870269376
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 2.7060676870269376
+            }
+          ],
+          "elapsed_ms": 3.23,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q02",
+          "query": "How much error is allowed when testing the underwater thermometer?",
+          "relevant": [
+            "lake_manual.md|Probe calibration"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 3.3882928505413856
+            }
+          ],
+          "elapsed_ms": 5.337,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "5": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            }
+          }
+        },
+        {
+          "id": "Q03",
+          "query": "When does the greenhouse stop watering plants after rain?",
+          "relevant": [
+            "greenhouse_manual.md|Irrigation schedule"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": 5.029500116446654
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 2.418853669020856
+            },
+            {
+              "label": "deployment_notes.md|Cold start",
+              "score": 2.2452748010778323
+            }
+          ],
+          "elapsed_ms": 14.179,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q04",
+          "query": "What method avoids solar heating of the greenhouse air sensor?",
+          "relevant": [
+            "greenhouse_manual.md|Temperature probes"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 3.3882928505413856
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 3.3882928505413856
+            }
+          ],
+          "elapsed_ms": 9.329,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q05",
+          "query": "Maximum nightly room reimbursement for business travel",
+          "relevant": [
+            "expense_policy.md|Travel allowance"
+          ],
+          "ranked": [
+            {
+              "label": "expense_policy.md|Travel allowance",
+              "score": 5.754119153543126
+            },
+            {
+              "label": "expense_policy.md|Meal claims",
+              "score": 2.7060676870269376
+            }
+          ],
+          "elapsed_ms": 12.684,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q06",
+          "query": "How long after travelling can I file my expenses?",
+          "relevant": [
+            "expense_policy.md|Claim deadlines"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Duplicate files",
+              "score": 2.60897289958544
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 2.4757277514981633
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 2.418853669020856
+            },
+            {
+              "label": "deployment_notes.md|Cold start",
+              "score": 2.2452748010778323
+            },
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": 2.0949402204724965
+            }
+          ],
+          "elapsed_ms": 8.208,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "5": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            }
+          }
+        },
+        {
+          "id": "Q07",
+          "query": "How many volumes can a learner check out at once?",
+          "relevant": [
+            "library_policy.md|Borrowing"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 3.262195115235228
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": 2.757376554688263
+            },
+            {
+              "label": "operations_guide.md|Service outage",
+              "score": 2.355431442037245
+            },
+            {
+              "label": "course_rules.md|Attendance",
+              "score": 1.6240892289612467
+            },
+            {
+              "label": "warehouse_guide.md|Dispatch labels",
+              "score": 1.5366797754424022
+            }
+          ],
+          "elapsed_ms": 6.648,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "5": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            }
+          }
+        },
+        {
+          "id": "Q08",
+          "query": "What happens to a borrower who has an unpaid overdue fee?",
+          "relevant": [
+            "library_policy.md|Late returns"
+          ],
+          "ranked": [
+            {
+              "label": "library_policy.md|Late returns",
+              "score": 3.145146253957686
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": 2.6566334329337526
+            },
+            {
+              "label": "deployment_notes.md|Memory limits",
+              "score": 2.5186043706709986
+            }
+          ],
+          "elapsed_ms": 2.678,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q09",
+          "query": "How can someone access electronic journals from outside campus?",
+          "relevant": [
+            "library_policy.md|Digital access"
+          ],
+          "ranked": [
+            {
+              "label": "library_policy.md|Digital access",
+              "score": 12.115419650062773
+            },
+            {
+              "label": "library_policy.md|Late returns",
+              "score": 2.2452748010778323
+            },
+            {
+              "label": "security_handbook.md|Access isolation",
+              "score": 1.9947689348418753
+            }
+          ],
+          "elapsed_ms": 2.17,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q10",
+          "query": "How should users download confidential uploaded originals without exposing them?",
+          "relevant": [
+            "security_handbook.md|File storage"
+          ],
+          "ranked": [
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 5.460245476722827
+            },
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": 2.810668728615666
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": 2.757376554688263
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": 2.4757277514981633
+            }
+          ],
+          "elapsed_ms": 1.826,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q11",
+          "query": "What action is necessary after a secret is compromised?",
+          "relevant": [
+            "security_handbook.md|Key rotation"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 2.418853669020856
+            },
+            {
+              "label": "deployment_notes.md|Cold start",
+              "score": 2.2452748010778323
+            },
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": 2.0949402204724965
+            }
+          ],
+          "elapsed_ms": 2.538,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "5": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            }
+          }
+        },
+        {
+          "id": "Q12",
+          "query": "How many daily encrypted database copies are kept and how often is recovery tested?",
+          "relevant": [
+            "operations_guide.md|Database backup"
+          ],
+          "ranked": [
+            {
+              "label": "operations_guide.md|Database backup",
+              "score": 12.345136174326608
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": 2.3729905727683547
+            },
+            {
+              "label": "security_handbook.md|Key rotation",
+              "score": 2.286291323154355
+            }
+          ],
+          "elapsed_ms": 2.007,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q13",
+          "query": "Which temperature range is acceptable for chilled goods?",
+          "relevant": [
+            "warehouse_guide.md|Cold storage"
+          ],
+          "ranked": [
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 5.115122123473174
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 3.2538647815331116
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 3.1714111455862377
+            }
+          ],
+          "elapsed_ms": 2.439,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q14",
+          "query": "How does the system keep source locations when breaking text into passages?",
+          "relevant": [
+            "research_notes.md|Text segmentation"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Text segmentation",
+              "score": 9.786585345705685
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 2.9845177252246637
+            }
+          ],
+          "elapsed_ms": 2.497,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q15",
+          "query": "What mathematical equivalence allows a unit embedding dot product to rank meaning?",
+          "relevant": [
+            "research_notes.md|Vector comparison"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Vector comparison",
+              "score": 13.820277699872458
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 2.9845177252246637
+            }
+          ],
+          "elapsed_ms": 2.251,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q16",
+          "query": "Minimum attendance to sit the end semester examination",
+          "relevant": [
+            "course_rules.md|Attendance"
+          ],
+          "ranked": [
+            {
+              "label": "course_rules.md|Attendance",
+              "score": 7.256849094808336
+            },
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": 3.3882928505413856
+            },
+            {
+              "label": "course_rules.md|Assessment",
+              "score": 2.7060676870269376
+            }
+          ],
+          "elapsed_ms": 5.256,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q17",
+          "query": "Where must acids and bases be kept?",
+          "relevant": [
+            "lab_safety.md|Chemical storage"
+          ],
+          "ranked": [
+            {
+              "label": "lab_safety.md|Chemical storage",
+              "score": 6.776585701082771
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": 1.6554782119118214
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": 1.5647517334511605
+            },
+            {
+              "label": "warehouse_guide.md|Dispatch labels",
+              "score": 1.5366797754424022
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 1.5095972989822553
+            }
+          ],
+          "elapsed_ms": 2.804,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q18",
+          "query": "How many working days in advance should planned time off be requested?",
+          "relevant": [
+            "employee_handbook.md|Leave requests"
+          ],
+          "ranked": [
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 10.421404775183175
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": 5.313266865867505
+            },
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": 2.810668728615666
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": 2.810668728615666
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": 2.757376554688263
+            }
+          ],
+          "elapsed_ms": 2.842,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q19",
+          "query": "What documents describe how and when to report different kinds of incidents?",
+          "relevant": [
+            "operations_guide.md|Incident reporting",
+            "employee_handbook.md|Incident reporting"
+          ],
+          "ranked": [
+            {
+              "label": "lab_safety.md|Equipment checks",
+              "score": 2.866061469982545
+            },
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": 2.810668728615666
+            }
+          ],
+          "elapsed_ms": 2.479,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 0.5,
+              "mrr": 0.5
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 0.5,
+              "mrr": 0.5
+            }
+          }
+        },
+        {
+          "id": "Q20",
+          "query": "Which manuals specify frequency of temperature logging for different sensor locations?",
+          "relevant": [
+            "lake_manual.md|Temperature probes",
+            "greenhouse_manual.md|Temperature probes"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 3.3882928505413856
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 3.2538647815331116
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 3.1714111455862377
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 2.13060439824851
+            }
+          ],
+          "elapsed_ms": 4.175,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 0.5
+            },
+            "5": {
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 0.5
+            }
+          }
+        }
+      ]
+    },
+    "hybrid": {
+      "metrics": {
+        "1": {
+          "precision": 0.8,
+          "recall": 0.775,
+          "mrr": 0.8
+        },
+        "3": {
+          "precision": 0.366667,
+          "recall": 1.0,
+          "mrr": 0.875
+        },
+        "5": {
+          "precision": 0.22,
+          "recall": 1.0,
+          "mrr": 0.875
+        }
+      },
+      "latency_ms": {
+        "median": 11.979,
+        "p95": 19.213
+      },
+      "queries": [
+        {
+          "id": "Q01",
+          "query": "On which two weekdays are surface water specimens picked up?",
+          "relevant": [
+            "lake_manual.md|Sampling schedule"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": 0.03200204813108039
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.03125763125763126
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": 0.015625
+            }
+          ],
+          "elapsed_ms": 12.132,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q02",
+          "query": "How much error is allowed when testing the underwater thermometer?",
+          "relevant": [
+            "lake_manual.md|Probe calibration"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.032266458495966696
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.01639344262295082
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 0.015625
+            },
+            {
+              "label": "lab_safety.md|Equipment checks",
+              "score": 0.015384615384615385
+            }
+          ],
+          "elapsed_ms": 15.965,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 0.3333333333333333
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 0.3333333333333333
+            }
+          }
+        },
+        {
+          "id": "Q03",
+          "query": "When does the greenhouse stop watering plants after rain?",
+          "relevant": [
+            "greenhouse_manual.md|Irrigation schedule"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 0.030017921146953404
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "deployment_notes.md|Cold start",
+              "score": 0.015873015873015872
+            },
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 0.015873015873015872
+            }
+          ],
+          "elapsed_ms": 11.517,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q04",
+          "query": "What method avoids solar heating of the greenhouse air sensor?",
+          "relevant": [
+            "greenhouse_manual.md|Temperature probes"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 0.031754032258064516
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.015873015873015872
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": 0.015384615384615385
+            }
+          ],
+          "elapsed_ms": 12.103,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q05",
+          "query": "Maximum nightly room reimbursement for business travel",
+          "relevant": [
+            "expense_policy.md|Travel allowance"
+          ],
+          "ranked": [
+            {
+              "label": "expense_policy.md|Travel allowance",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "expense_policy.md|Meal claims",
+              "score": 0.03225806451612903
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 0.015873015873015872
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": 0.015625
+            },
+            {
+              "label": "library_policy.md|Late returns",
+              "score": 0.015384615384615385
+            }
+          ],
+          "elapsed_ms": 12.112,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q06",
+          "query": "How long after travelling can I file my expenses?",
+          "relevant": [
+            "expense_policy.md|Claim deadlines"
+          ],
+          "ranked": [
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.030834914611005692
+            },
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": 0.02967032967032967
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": 0.01639344262295082
+            },
+            {
+              "label": "research_notes.md|Duplicate files",
+              "score": 0.01639344262295082
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 0.016129032258064516
+            }
+          ],
+          "elapsed_ms": 10.061,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 0.3333333333333333
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 0.3333333333333333
+            }
+          }
+        },
+        {
+          "id": "Q07",
+          "query": "How many volumes can a learner check out at once?",
+          "relevant": [
+            "library_policy.md|Borrowing"
+          ],
+          "ranked": [
+            {
+              "label": "course_rules.md|Attendance",
+              "score": 0.030330882352941176
+            },
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 0.02964426877470356
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": 0.01639344262295082
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.01639344262295082
+            },
+            {
+              "label": "library_policy.md|Digital access",
+              "score": 0.016129032258064516
+            }
+          ],
+          "elapsed_ms": 10.599,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 0.3333333333333333
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 0.3333333333333333
+            }
+          }
+        },
+        {
+          "id": "Q08",
+          "query": "What happens to a borrower who has an unpaid overdue fee?",
+          "relevant": [
+            "library_policy.md|Late returns"
+          ],
+          "ranked": [
+            {
+              "label": "library_policy.md|Late returns",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": 0.03225806451612903
+            },
+            {
+              "label": "deployment_notes.md|Memory limits",
+              "score": 0.015873015873015872
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": 0.015873015873015872
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": 0.015625
+            }
+          ],
+          "elapsed_ms": 9.376,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q09",
+          "query": "How can someone access electronic journals from outside campus?",
+          "relevant": [
+            "library_policy.md|Digital access"
+          ],
+          "ranked": [
+            {
+              "label": "library_policy.md|Digital access",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "security_handbook.md|Access isolation",
+              "score": 0.03057889822595705
+            },
+            {
+              "label": "library_policy.md|Late returns",
+              "score": 0.03021353930031804
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "lab_safety.md|Chemical storage",
+              "score": 0.015873015873015872
+            }
+          ],
+          "elapsed_ms": 8.409,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q10",
+          "query": "How should users download confidential uploaded originals without exposing them?",
+          "relevant": [
+            "security_handbook.md|File storage"
+          ],
+          "ranked": [
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": 0.029513888888888888
+            },
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "research_notes.md|Duplicate files",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "operations_guide.md|Database backup",
+              "score": 0.015873015873015872
+            }
+          ],
+          "elapsed_ms": 12.304,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q11",
+          "query": "What action is necessary after a secret is compromised?",
+          "relevant": [
+            "security_handbook.md|Key rotation"
+          ],
+          "ranked": [
+            {
+              "label": "security_handbook.md|Key rotation",
+              "score": 0.01639344262295082
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 0.01639344262295082
+            },
+            {
+              "label": "deployment_notes.md|Cold start",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.015873015873015872
+            }
+          ],
+          "elapsed_ms": 16.26,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q12",
+          "query": "How many daily encrypted database copies are kept and how often is recovery tested?",
+          "relevant": [
+            "operations_guide.md|Database backup"
+          ],
+          "ranked": [
+            {
+              "label": "operations_guide.md|Database backup",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "security_handbook.md|Key rotation",
+              "score": 0.03125763125763126
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": 0.0304147465437788
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 0.015873015873015872
+            }
+          ],
+          "elapsed_ms": 20.932,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q13",
+          "query": "Which temperature range is acceptable for chilled goods?",
+          "relevant": [
+            "warehouse_guide.md|Cold storage"
+          ],
+          "ranked": [
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.031754032258064516
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.031746031746031744
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "lab_safety.md|Chemical storage",
+              "score": 0.015384615384615385
+            }
+          ],
+          "elapsed_ms": 14.757,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q14",
+          "query": "How does the system keep source locations when breaking text into passages?",
+          "relevant": [
+            "research_notes.md|Text segmentation"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Text segmentation",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 0.030017921146953404
+            },
+            {
+              "label": "research_notes.md|Duplicate files",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "warehouse_guide.md|Dispatch labels",
+              "score": 0.015873015873015872
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.015625
+            }
+          ],
+          "elapsed_ms": 19.213,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q15",
+          "query": "What mathematical equivalence allows a unit embedding dot product to rank meaning?",
+          "relevant": [
+            "research_notes.md|Vector comparison"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Vector comparison",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "security_handbook.md|File storage",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "course_rules.md|Assessment",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "lab_safety.md|Equipment checks",
+              "score": 0.015873015873015872
+            },
+            {
+              "label": "security_handbook.md|Key rotation",
+              "score": 0.015625
+            }
+          ],
+          "elapsed_ms": 11.855,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q16",
+          "query": "Minimum attendance to sit the end semester examination",
+          "relevant": [
+            "course_rules.md|Attendance"
+          ],
+          "ranked": [
+            {
+              "label": "course_rules.md|Attendance",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "course_rules.md|Assessment",
+              "score": 0.03200204813108039
+            },
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "library_policy.md|Late returns",
+              "score": 0.015873015873015872
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": 0.015625
+            }
+          ],
+          "elapsed_ms": 7.852,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q17",
+          "query": "Where must acids and bases be kept?",
+          "relevant": [
+            "lab_safety.md|Chemical storage"
+          ],
+          "ranked": [
+            {
+              "label": "lab_safety.md|Chemical storage",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "security_handbook.md|Access isolation",
+              "score": 0.029850746268656716
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 0.016129032258064516
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": 0.015873015873015872
+            }
+          ],
+          "elapsed_ms": 9.59,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q18",
+          "query": "How many working days in advance should planned time off be requested?",
+          "relevant": [
+            "employee_handbook.md|Leave requests"
+          ],
+          "ranked": [
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 0.03278688524590164
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": 0.03125
+            },
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": 0.03057889822595705
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": 0.02967032967032967
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": 0.02919863597612958
+            }
+          ],
+          "elapsed_ms": 13.222,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q19",
+          "query": "What documents describe how and when to report different kinds of incidents?",
+          "relevant": [
+            "operations_guide.md|Incident reporting",
+            "employee_handbook.md|Incident reporting"
+          ],
+          "ranked": [
+            {
+              "label": "lab_safety.md|Equipment checks",
+              "score": 0.032266458495966696
+            },
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": 0.03225806451612903
+            },
+            {
+              "label": "operations_guide.md|Incident reporting",
+              "score": 0.01639344262295082
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": 0.015625
+            },
+            {
+              "label": "research_notes.md|Text segmentation",
+              "score": 0.015384615384615385
+            }
+          ],
+          "elapsed_ms": 11.69,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 0.5
+            },
+            "5": {
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 0.5
+            }
+          }
+        },
+        {
+          "id": "Q20",
+          "query": "Which manuals specify frequency of temperature logging for different sensor locations?",
+          "relevant": [
+            "lake_manual.md|Temperature probes",
+            "greenhouse_manual.md|Temperature probes"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": 0.032266458495966696
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.03225806451612903
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": 0.032018442622950824
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": 0.03149801587301587
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": 0.015384615384615385
+            }
+          ],
+          "elapsed_ms": 10.055,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        }
+      ]
+    },
+    "rerank": {
+      "metrics": {
+        "1": {
+          "precision": 0.85,
+          "recall": 0.8,
+          "mrr": 0.85
+        },
+        "3": {
+          "precision": 0.35,
+          "recall": 0.95,
+          "mrr": 0.891667
+        },
+        "5": {
+          "precision": 0.22,
+          "recall": 1.0,
+          "mrr": 0.904167
+        }
+      },
+      "latency_ms": {
+        "median": 168.539,
+        "p95": 245.118
+      },
+      "queries": [
+        {
+          "id": "Q01",
+          "query": "On which two weekdays are surface water specimens picked up?",
+          "relevant": [
+            "lake_manual.md|Sampling schedule"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": -0.9483006000518799
+            },
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": -9.992591857910156
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": -11.024943351745605
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": -11.721195220947266
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": -11.730171203613281
+            }
+          ],
+          "elapsed_ms": 80.313,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q02",
+          "query": "How much error is allowed when testing the underwater thermometer?",
+          "relevant": [
+            "lake_manual.md|Probe calibration"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": -8.925442695617676
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": -10.159414291381836
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": -10.686781883239746
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": -11.017496109008789
+            },
+            {
+              "label": "lake_manual.md|Sampling schedule",
+              "score": -11.425975799560547
+            }
+          ],
+          "elapsed_ms": 379.426,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 0.3333333333333333
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 0.3333333333333333
+            }
+          }
+        },
+        {
+          "id": "Q03",
+          "query": "When does the greenhouse stop watering plants after rain?",
+          "relevant": [
+            "greenhouse_manual.md|Irrigation schedule"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": -6.829565525054932
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": -11.511321067810059
+            },
+            {
+              "label": "operations_guide.md|Service outage",
+              "score": -11.606024742126465
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": -11.61215877532959
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": -11.642229080200195
+            }
+          ],
+          "elapsed_ms": 197.309,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q04",
+          "query": "What method avoids solar heating of the greenhouse air sensor?",
+          "relevant": [
+            "greenhouse_manual.md|Temperature probes"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": -6.2655158042907715
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": -10.744257926940918
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": -11.015223503112793
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": -11.621514320373535
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": -11.62731647491455
+            }
+          ],
+          "elapsed_ms": 207.754,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q05",
+          "query": "Maximum nightly room reimbursement for business travel",
+          "relevant": [
+            "expense_policy.md|Travel allowance"
+          ],
+          "ranked": [
+            {
+              "label": "expense_policy.md|Travel allowance",
+              "score": 0.4757523834705353
+            },
+            {
+              "label": "expense_policy.md|Meal claims",
+              "score": -2.884453535079956
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": -11.663413047790527
+            },
+            {
+              "label": "course_rules.md|Assessment",
+              "score": -11.713348388671875
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": -11.731950759887695
+            }
+          ],
+          "elapsed_ms": 180.648,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q06",
+          "query": "How long after travelling can I file my expenses?",
+          "relevant": [
+            "expense_policy.md|Claim deadlines"
+          ],
+          "ranked": [
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": -2.9131827354431152
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": -9.569070816040039
+            },
+            {
+              "label": "expense_policy.md|Travel allowance",
+              "score": -10.152947425842285
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": -10.750640869140625
+            },
+            {
+              "label": "expense_policy.md|Meal claims",
+              "score": -11.39644718170166
+            }
+          ],
+          "elapsed_ms": 174.459,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q07",
+          "query": "How many volumes can a learner check out at once?",
+          "relevant": [
+            "library_policy.md|Borrowing"
+          ],
+          "ranked": [
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": -10.767997741699219
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": -11.603148460388184
+            },
+            {
+              "label": "course_rules.md|Attendance",
+              "score": -11.632163047790527
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": -11.72188663482666
+            },
+            {
+              "label": "course_rules.md|Assessment",
+              "score": -11.802998542785645
+            }
+          ],
+          "elapsed_ms": 195.217,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 0.5
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 0.5
+            }
+          }
+        },
+        {
+          "id": "Q08",
+          "query": "What happens to a borrower who has an unpaid overdue fee?",
+          "relevant": [
+            "library_policy.md|Late returns"
+          ],
+          "ranked": [
+            {
+              "label": "library_policy.md|Late returns",
+              "score": 0.17927372455596924
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": -10.694218635559082
+            },
+            {
+              "label": "greenhouse_manual.md|Irrigation schedule",
+              "score": -11.878724098205566
+            },
+            {
+              "label": "deployment_notes.md|Memory limits",
+              "score": -11.880050659179688
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": -11.886301040649414
+            }
+          ],
+          "elapsed_ms": 188.085,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q09",
+          "query": "How can someone access electronic journals from outside campus?",
+          "relevant": [
+            "library_policy.md|Digital access"
+          ],
+          "ranked": [
+            {
+              "label": "library_policy.md|Digital access",
+              "score": 4.103616714477539
+            },
+            {
+              "label": "security_handbook.md|Access isolation",
+              "score": -11.73425006866455
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": -11.833498001098633
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": -11.856331825256348
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": -11.856621742248535
+            }
+          ],
+          "elapsed_ms": 208.676,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q10",
+          "query": "How should users download confidential uploaded originals without exposing them?",
+          "relevant": [
+            "security_handbook.md|File storage"
+          ],
+          "ranked": [
+            {
+              "label": "security_handbook.md|File storage",
+              "score": -7.931217670440674
+            },
+            {
+              "label": "security_handbook.md|Access isolation",
+              "score": -11.567477226257324
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": -11.78589916229248
+            },
+            {
+              "label": "operations_guide.md|Database backup",
+              "score": -11.867782592773438
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": -11.894635200500488
+            }
+          ],
+          "elapsed_ms": 162.619,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q11",
+          "query": "What action is necessary after a secret is compromised?",
+          "relevant": [
+            "security_handbook.md|Key rotation"
+          ],
+          "ranked": [
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": -11.416224479675293
+            },
+            {
+              "label": "lab_safety.md|Equipment checks",
+              "score": -11.768767356872559
+            },
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": -11.812058448791504
+            },
+            {
+              "label": "security_handbook.md|Key rotation",
+              "score": -11.820488929748535
+            },
+            {
+              "label": "security_handbook.md|Access isolation",
+              "score": -11.822452545166016
+            }
+          ],
+          "elapsed_ms": 111.876,
+          "metrics": {
+            "1": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "3": {
+              "precision": 0.0,
+              "recall": 0.0,
+              "mrr": 0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 0.25
+            }
+          }
+        },
+        {
+          "id": "Q12",
+          "query": "How many daily encrypted database copies are kept and how often is recovery tested?",
+          "relevant": [
+            "operations_guide.md|Database backup"
+          ],
+          "ranked": [
+            {
+              "label": "operations_guide.md|Database backup",
+              "score": 7.050424098968506
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": -11.41773796081543
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": -11.464953422546387
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": -11.53602409362793
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": -11.573373794555664
+            }
+          ],
+          "elapsed_ms": 143.362,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q13",
+          "query": "Which temperature range is acceptable for chilled goods?",
+          "relevant": [
+            "warehouse_guide.md|Cold storage"
+          ],
+          "ranked": [
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": -6.601193428039551
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": -10.980721473693848
+            },
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": -11.592633247375488
+            },
+            {
+              "label": "lab_safety.md|Equipment checks",
+              "score": -11.689009666442871
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": -11.699223518371582
+            }
+          ],
+          "elapsed_ms": 106.404,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q14",
+          "query": "How does the system keep source locations when breaking text into passages?",
+          "relevant": [
+            "research_notes.md|Text segmentation"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Text segmentation",
+              "score": -10.798445701599121
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": -11.652433395385742
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": -11.744722366333008
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": -11.819483757019043
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": -11.823877334594727
+            }
+          ],
+          "elapsed_ms": 83.438,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q15",
+          "query": "What mathematical equivalence allows a unit embedding dot product to rank meaning?",
+          "relevant": [
+            "research_notes.md|Vector comparison"
+          ],
+          "ranked": [
+            {
+              "label": "research_notes.md|Vector comparison",
+              "score": 3.6771981716156006
+            },
+            {
+              "label": "course_rules.md|Assessment",
+              "score": -11.784472465515137
+            },
+            {
+              "label": "expense_policy.md|Travel allowance",
+              "score": -11.838201522827148
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": -11.85052490234375
+            },
+            {
+              "label": "lab_safety.md|Equipment checks",
+              "score": -11.870830535888672
+            }
+          ],
+          "elapsed_ms": 111.536,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q16",
+          "query": "Minimum attendance to sit the end semester examination",
+          "relevant": [
+            "course_rules.md|Attendance"
+          ],
+          "ranked": [
+            {
+              "label": "course_rules.md|Attendance",
+              "score": 0.9747315049171448
+            },
+            {
+              "label": "course_rules.md|Assessment",
+              "score": -11.57852840423584
+            },
+            {
+              "label": "deployment_notes.md|Memory limits",
+              "score": -11.703858375549316
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": -11.721747398376465
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": -11.75580883026123
+            }
+          ],
+          "elapsed_ms": 245.118,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q17",
+          "query": "Where must acids and bases be kept?",
+          "relevant": [
+            "lab_safety.md|Chemical storage"
+          ],
+          "ranked": [
+            {
+              "label": "lab_safety.md|Chemical storage",
+              "score": -3.404527187347412
+            },
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": -11.695914268493652
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": -11.855162620544434
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": -11.86612606048584
+            },
+            {
+              "label": "deployment_notes.md|Service health",
+              "score": -11.875778198242188
+            }
+          ],
+          "elapsed_ms": 92.646,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q18",
+          "query": "How many working days in advance should planned time off be requested?",
+          "relevant": [
+            "employee_handbook.md|Leave requests"
+          ],
+          "ranked": [
+            {
+              "label": "employee_handbook.md|Leave requests",
+              "score": 5.868237018585205
+            },
+            {
+              "label": "expense_policy.md|Claim deadlines",
+              "score": -5.5854573249816895
+            },
+            {
+              "label": "course_rules.md|Assignment deadlines",
+              "score": -8.53602409362793
+            },
+            {
+              "label": "library_policy.md|Borrowing",
+              "score": -10.39997386932373
+            },
+            {
+              "label": "employee_handbook.md|Remote work",
+              "score": -11.039229393005371
+            }
+          ],
+          "elapsed_ms": 87.744,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.3333333333333333,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.2,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q19",
+          "query": "What documents describe how and when to report different kinds of incidents?",
+          "relevant": [
+            "operations_guide.md|Incident reporting",
+            "employee_handbook.md|Incident reporting"
+          ],
+          "ranked": [
+            {
+              "label": "employee_handbook.md|Incident reporting",
+              "score": -3.139101266860962
+            },
+            {
+              "label": "operations_guide.md|Incident reporting",
+              "score": -3.5919432640075684
+            },
+            {
+              "label": "research_notes.md|Text segmentation",
+              "score": -11.166627883911133
+            },
+            {
+              "label": "lab_safety.md|Equipment checks",
+              "score": -11.472824096679688
+            },
+            {
+              "label": "lab_safety.md|Emergency response",
+              "score": -11.650954246520996
+            }
+          ],
+          "elapsed_ms": 142.433,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        },
+        {
+          "id": "Q20",
+          "query": "Which manuals specify frequency of temperature logging for different sensor locations?",
+          "relevant": [
+            "lake_manual.md|Temperature probes",
+            "greenhouse_manual.md|Temperature probes"
+          ],
+          "ranked": [
+            {
+              "label": "greenhouse_manual.md|Temperature probes",
+              "score": 0.15854549407958984
+            },
+            {
+              "label": "warehouse_guide.md|Cold storage",
+              "score": -4.436079025268555
+            },
+            {
+              "label": "lake_manual.md|Temperature probes",
+              "score": -9.545157432556152
+            },
+            {
+              "label": "greenhouse_manual.md|Sensor calibration",
+              "score": -10.27347469329834
+            },
+            {
+              "label": "lake_manual.md|Probe calibration",
+              "score": -10.739608764648438
+            }
+          ],
+          "elapsed_ms": 229.311,
+          "metrics": {
+            "1": {
+              "precision": 1.0,
+              "recall": 0.5,
+              "mrr": 1.0
+            },
+            "3": {
+              "precision": 0.6666666666666666,
+              "recall": 1.0,
+              "mrr": 1.0
+            },
+            "5": {
+              "precision": 0.4,
+              "recall": 1.0,
+              "mrr": 1.0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

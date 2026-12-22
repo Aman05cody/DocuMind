@@ -1,0 +1,6 @@
+{
+  "texts": 18,
+  "mean_int8_fp32_cosine": 0.9933627247810364,
+  "min_int8_fp32_cosine": 0.9903668165206909,
+  "note": "Same 18 short synthetic English inputs; only numerical agreement, not external validation."
+}

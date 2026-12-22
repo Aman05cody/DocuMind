@@ -1,0 +1,33 @@
+PASS pgvector extension installed
+PASS private bucket
+PASS owner isolation: workspaces
+PASS owner isolation: documents
+PASS owner isolation: chunks
+PASS owner isolation: embeddings
+PASS owner storage isolation
+PASS actual pgvector cosine similarity
+PASS cross-workspace RPC empty
+PASS phase4 dense result
+PASS phase4 actual FTS result
+PASS phase4 foreign dense denied
+PASS phase4 foreign FTS denied
+PASS phase4 document filter
+PASS phase4 MIME filter
+PASS phase4 page filter excludes null
+PASS phase4 section filter
+PASS phase4 nonready excluded
+PASS owner spoof blocked
+PASS composite FK blocks cross-workspace chunk
+PASS foreign storage insert blocked
+PASS wrong vector dimension blocked
+PASS non-unit vector blocked
+PASS foreign delete blocked
+PASS foreign update blocked
+PASS non-ready document excluded
+PASS chunk cascade
+PASS vector cascade
+PASS other owner unaffected
+PASS anonymous table denied
+PASS anonymous RPC denied
+PASS phase4 anonymous RPC denied
+32 assertions passed (PGlite PostgreSQL WASM, simulated Supabase Auth/Storage catalog only)

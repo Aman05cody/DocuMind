@@ -1,0 +1,34 @@
+{
+ "answers":{
+  "Q01":["at dawn on Monday and Thursday"],
+  "Q02":["greater than 0.3 degrees"],
+  "Q03":["after rainfall when the soil moisture reading is above the threshold"],
+  "Q04":["A shaded enclosure prevents direct sunlight"],
+  "Q05":["2500 rupees per night"],
+  "Q06":["within fourteen calendar days"],
+  "Q07":["four books"],
+  "Q08":["Borrowing access is suspended until the outstanding balance is cleared"],
+  "Q09":["through the authorized proxy"],
+  "Q10":["short-lived signed address allows an authorized user to download a specific object"],
+  "Q11":["Rotate leaked credentials immediately and revoke old tokens"],
+  "Q12":["retain seven daily copies","Test restoration every month"],
+  "Q13":["between two and eight degrees Celsius"],
+  "Q14":["Preserve page identifiers and section names"],
+  "Q15":["dot product equals cosine similarity"],
+  "Q16":["seventy-five percent attendance"],
+  "Q17":["separate labeled cabinets"],
+  "Q18":["seven working days in advance"],
+  "Q19":["Send a status update every thirty minutes","report workplace accidents to their manager and human resources before the end of the shift"],
+  "Q20":["logs water temperature once per hour","Air temperature sensors log every ten minutes"]
+ },
+ "unanswerable":[
+  {"id":"U01","query":"quasar xenolith zirconium","type":"out_of_vocabulary"},
+  {"id":"U02","query":"What is the exchange rate for Japanese yen?","type":"out_of_scope"},
+  {"id":"U03","query":"What is the greenhouse Wi-Fi password?","type":"lexical_overlap"},
+  {"id":"U04","query":"What is the library policy for borrowing laptops?","type":"lexical_overlap"},
+  {"id":"U05","query":"Which cinema shows an animated film?","type":"out_of_scope"},
+  {"id":"U06","query":"What is the exact cost of replacing a lake thermistor?","type":"lexical_overlap"},
+  {"id":"U07","query":"zzquuxvrr zzxyplm","type":"out_of_vocabulary"},
+  {"id":"U08","query":"What is the warehouse manager's telephone number?","type":"lexical_overlap"}
+ ]
+}
