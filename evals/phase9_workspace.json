@@ -1,0 +1,1071 @@
+{
+  "dataset": "Self-authored 12 Markdown documents; prior 20 held-out relevance labels and Phase 7 answer fragments inspected against source text; no independent human assessor or LLM judge",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16",
+  "logical_cpus": 9,
+  "documents": 12,
+  "chunks": 36,
+  "answerable_queries": 20,
+  "unanswerable_queries": 8,
+  "ingestion": {
+    "sum_ms": 18295.082,
+    "per_document": {
+      "n": 12,
+      "median_ms": 1066.141,
+      "p95_ms": 2841.915,
+      "mean_ms": 1524.59
+    },
+    "documents": [
+      {
+        "document": "lake_manual.md",
+        "bytes": 517,
+        "chunks": 3,
+        "ms": 2373.727
+      },
+      {
+        "document": "greenhouse_manual.md",
+        "bytes": 476,
+        "chunks": 3,
+        "ms": 2458.227
+      },
+      {
+        "document": "expense_policy.md",
+        "bytes": 458,
+        "chunks": 3,
+        "ms": 2535.258
+      },
+      {
+        "document": "library_policy.md",
+        "bytes": 441,
+        "chunks": 3,
+        "ms": 2841.915
+      },
+      {
+        "document": "security_handbook.md",
+        "bytes": 508,
+        "chunks": 3,
+        "ms": 2813.301
+      },
+      {
+        "document": "operations_guide.md",
+        "bytes": 488,
+        "chunks": 3,
+        "ms": 1229.044
+      },
+      {
+        "document": "warehouse_guide.md",
+        "bytes": 487,
+        "chunks": 3,
+        "ms": 545.006
+      },
+      {
+        "document": "research_notes.md",
+        "bytes": 474,
+        "chunks": 3,
+        "ms": 903.238
+      },
+      {
+        "document": "course_rules.md",
+        "bytes": 465,
+        "chunks": 3,
+        "ms": 786.001
+      },
+      {
+        "document": "lab_safety.md",
+        "bytes": 440,
+        "chunks": 3,
+        "ms": 556.862
+      },
+      {
+        "document": "deployment_notes.md",
+        "bytes": 453,
+        "chunks": 3,
+        "ms": 619.171
+      },
+      {
+        "document": "employee_handbook.md",
+        "bytes": 416,
+        "chunks": 3,
+        "ms": 633.332
+      }
+    ]
+  },
+  "retrieval": {
+    "metrics": {
+      "1": {
+        "precision": 0.7,
+        "recall": 0.7,
+        "mrr": 0.7
+      },
+      "3": {
+        "precision": 0.283333,
+        "recall": 0.775,
+        "mrr": 0.75
+      },
+      "5": {
+        "precision": 0.17,
+        "recall": 0.775,
+        "mrr": 0.75
+      }
+    },
+    "candidate_depth": 20,
+    "rebuild": {
+      "n": 100,
+      "median_ms": 5.904,
+      "p95_ms": 77.022,
+      "mean_ms": 19.564
+    },
+    "cached": {
+      "n": 100,
+      "median_ms": 0.256,
+      "p95_ms": 5.004,
+      "mean_ms": 1.265
+    },
+    "equal_rankings_and_scores": 100,
+    "cache_build_ms": 2.929
+  },
+  "api": {
+    "demo_list_existing_db_ms": 29.63,
+    "end_to_end_asgi": {
+      "n": 28,
+      "median_ms": 16.214,
+      "p95_ms": 1079.16,
+      "mean_ms": 198.334
+    },
+    "exact_source_references": {
+      "valid": 75,
+      "total": 75
+    },
+    "answerable_all_gold_fragments_present": 15,
+    "answerable_all_relevant_passages_present": 15,
+    "unanswerable_no_matches": 5,
+    "unanswerable_no_generated_answer": 8,
+    "generated_answer_correctness": null,
+    "generated_answer_groundedness": null,
+    "queries": [
+      {
+        "id": "Q01",
+        "question": "On which two weekdays are surface water specimens picked up?",
+        "relevant": [
+          "lake_manual.md|Sampling schedule"
+        ],
+        "gold_answer_fragments": [
+          "at dawn on Monday and Thursday"
+        ],
+        "ranked": [
+          "lake_manual.md|Sampling schedule",
+          "warehouse_guide.md|Cold storage",
+          "greenhouse_manual.md|Irrigation schedule",
+          "expense_policy.md|Meal claims",
+          "lake_manual.md|Temperature probes"
+        ],
+        "api_sources": [
+          "lake_manual.md|Sampling schedule",
+          "warehouse_guide.md|Cold storage",
+          "greenhouse_manual.md|Irrigation schedule",
+          "expense_policy.md|Meal claims",
+          "lake_manual.md|Temperature probes"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 78.472,
+        "generated_answer": null
+      },
+      {
+        "id": "Q02",
+        "question": "How much error is allowed when testing the underwater thermometer?",
+        "relevant": [
+          "lake_manual.md|Probe calibration"
+        ],
+        "gold_answer_fragments": [
+          "greater than 0.3 degrees"
+        ],
+        "ranked": [
+          "greenhouse_manual.md|Temperature probes"
+        ],
+        "api_sources": [
+          "greenhouse_manual.md|Temperature probes"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          },
+          "3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          },
+          "5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          }
+        },
+        "all_gold_fragments_present": false,
+        "all_relevant_passages_present": false,
+        "api_ms": 483.713,
+        "generated_answer": null
+      },
+      {
+        "id": "Q03",
+        "question": "When does the greenhouse stop watering plants after rain?",
+        "relevant": [
+          "greenhouse_manual.md|Irrigation schedule"
+        ],
+        "gold_answer_fragments": [
+          "after rainfall when the soil moisture reading is above the threshold"
+        ],
+        "ranked": [
+          "greenhouse_manual.md|Irrigation schedule",
+          "greenhouse_manual.md|Sensor calibration",
+          "deployment_notes.md|Cold start"
+        ],
+        "api_sources": [
+          "greenhouse_manual.md|Irrigation schedule",
+          "greenhouse_manual.md|Sensor calibration",
+          "deployment_notes.md|Cold start"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 1079.16,
+        "generated_answer": null
+      },
+      {
+        "id": "Q04",
+        "question": "What method avoids solar heating of the greenhouse air sensor?",
+        "relevant": [
+          "greenhouse_manual.md|Temperature probes"
+        ],
+        "gold_answer_fragments": [
+          "A shaded enclosure prevents direct sunlight"
+        ],
+        "ranked": [
+          "greenhouse_manual.md|Temperature probes",
+          "greenhouse_manual.md|Sensor calibration"
+        ],
+        "api_sources": [
+          "greenhouse_manual.md|Temperature probes",
+          "greenhouse_manual.md|Sensor calibration"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 3423.677,
+        "generated_answer": null
+      },
+      {
+        "id": "Q05",
+        "question": "Maximum nightly room reimbursement for business travel",
+        "relevant": [
+          "expense_policy.md|Travel allowance"
+        ],
+        "gold_answer_fragments": [
+          "2500 rupees per night"
+        ],
+        "ranked": [
+          "expense_policy.md|Travel allowance",
+          "expense_policy.md|Meal claims"
+        ],
+        "api_sources": [
+          "expense_policy.md|Travel allowance",
+          "expense_policy.md|Meal claims"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 22.719,
+        "generated_answer": null
+      },
+      {
+        "id": "Q06",
+        "question": "How long after travelling can I file my expenses?",
+        "relevant": [
+          "expense_policy.md|Claim deadlines"
+        ],
+        "gold_answer_fragments": [
+          "within fourteen calendar days"
+        ],
+        "ranked": [
+          "research_notes.md|Duplicate files",
+          "security_handbook.md|File storage",
+          "greenhouse_manual.md|Sensor calibration",
+          "deployment_notes.md|Cold start",
+          "greenhouse_manual.md|Irrigation schedule"
+        ],
+        "api_sources": [
+          "research_notes.md|Duplicate files",
+          "security_handbook.md|File storage",
+          "greenhouse_manual.md|Sensor calibration",
+          "deployment_notes.md|Cold start",
+          "greenhouse_manual.md|Irrigation schedule"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          },
+          "3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          },
+          "5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          }
+        },
+        "all_gold_fragments_present": false,
+        "all_relevant_passages_present": false,
+        "api_ms": 12.484,
+        "generated_answer": null
+      },
+      {
+        "id": "Q07",
+        "question": "How many volumes can a learner check out at once?",
+        "relevant": [
+          "library_policy.md|Borrowing"
+        ],
+        "gold_answer_fragments": [
+          "four books"
+        ],
+        "ranked": [
+          "lake_manual.md|Temperature probes",
+          "deployment_notes.md|Service health",
+          "operations_guide.md|Service outage",
+          "course_rules.md|Attendance",
+          "warehouse_guide.md|Dispatch labels"
+        ],
+        "api_sources": [
+          "lake_manual.md|Temperature probes",
+          "deployment_notes.md|Service health",
+          "operations_guide.md|Service outage",
+          "course_rules.md|Attendance",
+          "warehouse_guide.md|Dispatch labels"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          },
+          "3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          },
+          "5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          }
+        },
+        "all_gold_fragments_present": false,
+        "all_relevant_passages_present": false,
+        "api_ms": 11.239,
+        "generated_answer": null
+      },
+      {
+        "id": "Q08",
+        "question": "What happens to a borrower who has an unpaid overdue fee?",
+        "relevant": [
+          "library_policy.md|Late returns"
+        ],
+        "gold_answer_fragments": [
+          "Borrowing access is suspended until the outstanding balance is cleared"
+        ],
+        "ranked": [
+          "library_policy.md|Late returns",
+          "library_policy.md|Borrowing",
+          "deployment_notes.md|Memory limits"
+        ],
+        "api_sources": [
+          "library_policy.md|Late returns",
+          "library_policy.md|Borrowing",
+          "deployment_notes.md|Memory limits"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 7.274,
+        "generated_answer": null
+      },
+      {
+        "id": "Q09",
+        "question": "How can someone access electronic journals from outside campus?",
+        "relevant": [
+          "library_policy.md|Digital access"
+        ],
+        "gold_answer_fragments": [
+          "through the authorized proxy"
+        ],
+        "ranked": [
+          "library_policy.md|Digital access",
+          "library_policy.md|Late returns",
+          "security_handbook.md|Access isolation"
+        ],
+        "api_sources": [
+          "library_policy.md|Digital access",
+          "library_policy.md|Late returns",
+          "security_handbook.md|Access isolation"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 53.059,
+        "generated_answer": null
+      },
+      {
+        "id": "Q10",
+        "question": "How should users download confidential uploaded originals without exposing them?",
+        "relevant": [
+          "security_handbook.md|File storage"
+        ],
+        "gold_answer_fragments": [
+          "short-lived signed address allows an authorized user to download a specific object"
+        ],
+        "ranked": [
+          "security_handbook.md|File storage",
+          "employee_handbook.md|Incident reporting",
+          "deployment_notes.md|Service health",
+          "expense_policy.md|Claim deadlines"
+        ],
+        "api_sources": [
+          "security_handbook.md|File storage",
+          "employee_handbook.md|Incident reporting",
+          "deployment_notes.md|Service health",
+          "expense_policy.md|Claim deadlines"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 10.078,
+        "generated_answer": null
+      },
+      {
+        "id": "Q11",
+        "question": "What action is necessary after a secret is compromised?",
+        "relevant": [
+          "security_handbook.md|Key rotation"
+        ],
+        "gold_answer_fragments": [
+          "Rotate leaked credentials immediately and revoke old tokens"
+        ],
+        "ranked": [
+          "greenhouse_manual.md|Sensor calibration",
+          "deployment_notes.md|Cold start",
+          "greenhouse_manual.md|Irrigation schedule"
+        ],
+        "api_sources": [
+          "greenhouse_manual.md|Sensor calibration",
+          "deployment_notes.md|Cold start",
+          "greenhouse_manual.md|Irrigation schedule"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          },
+          "3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          },
+          "5": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          }
+        },
+        "all_gold_fragments_present": false,
+        "all_relevant_passages_present": false,
+        "api_ms": 12.686,
+        "generated_answer": null
+      },
+      {
+        "id": "Q12",
+        "question": "How many daily encrypted database copies are kept and how often is recovery tested?",
+        "relevant": [
+          "operations_guide.md|Database backup"
+        ],
+        "gold_answer_fragments": [
+          "retain seven daily copies",
+          "Test restoration every month"
+        ],
+        "ranked": [
+          "operations_guide.md|Database backup",
+          "deployment_notes.md|Service health",
+          "security_handbook.md|Key rotation"
+        ],
+        "api_sources": [
+          "operations_guide.md|Database backup",
+          "deployment_notes.md|Service health",
+          "security_handbook.md|Key rotation"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 23.344,
+        "generated_answer": null
+      },
+      {
+        "id": "Q13",
+        "question": "Which temperature range is acceptable for chilled goods?",
+        "relevant": [
+          "warehouse_guide.md|Cold storage"
+        ],
+        "gold_answer_fragments": [
+          "between two and eight degrees Celsius"
+        ],
+        "ranked": [
+          "warehouse_guide.md|Cold storage",
+          "greenhouse_manual.md|Temperature probes",
+          "lake_manual.md|Temperature probes"
+        ],
+        "api_sources": [
+          "warehouse_guide.md|Cold storage",
+          "greenhouse_manual.md|Temperature probes",
+          "lake_manual.md|Temperature probes"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 12.744,
+        "generated_answer": null
+      },
+      {
+        "id": "Q14",
+        "question": "How does the system keep source locations when breaking text into passages?",
+        "relevant": [
+          "research_notes.md|Text segmentation"
+        ],
+        "gold_answer_fragments": [
+          "Preserve page identifiers and section names"
+        ],
+        "ranked": [
+          "research_notes.md|Text segmentation",
+          "warehouse_guide.md|Cold storage"
+        ],
+        "api_sources": [
+          "research_notes.md|Text segmentation",
+          "warehouse_guide.md|Cold storage"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 14.95,
+        "generated_answer": null
+      },
+      {
+        "id": "Q15",
+        "question": "What mathematical equivalence allows a unit embedding dot product to rank meaning?",
+        "relevant": [
+          "research_notes.md|Vector comparison"
+        ],
+        "gold_answer_fragments": [
+          "dot product equals cosine similarity"
+        ],
+        "ranked": [
+          "research_notes.md|Vector comparison",
+          "security_handbook.md|File storage"
+        ],
+        "api_sources": [
+          "research_notes.md|Vector comparison",
+          "security_handbook.md|File storage"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 10.15,
+        "generated_answer": null
+      },
+      {
+        "id": "Q16",
+        "question": "Minimum attendance to sit the end semester examination",
+        "relevant": [
+          "course_rules.md|Attendance"
+        ],
+        "gold_answer_fragments": [
+          "seventy-five percent attendance"
+        ],
+        "ranked": [
+          "course_rules.md|Attendance",
+          "employee_handbook.md|Incident reporting",
+          "course_rules.md|Assessment"
+        ],
+        "api_sources": [
+          "course_rules.md|Attendance",
+          "employee_handbook.md|Incident reporting",
+          "course_rules.md|Assessment"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 30.696,
+        "generated_answer": null
+      },
+      {
+        "id": "Q17",
+        "question": "Where must acids and bases be kept?",
+        "relevant": [
+          "lab_safety.md|Chemical storage"
+        ],
+        "gold_answer_fragments": [
+          "separate labeled cabinets"
+        ],
+        "ranked": [
+          "lab_safety.md|Chemical storage",
+          "course_rules.md|Assignment deadlines",
+          "employee_handbook.md|Remote work",
+          "warehouse_guide.md|Dispatch labels",
+          "employee_handbook.md|Leave requests"
+        ],
+        "api_sources": [
+          "lab_safety.md|Chemical storage",
+          "course_rules.md|Assignment deadlines",
+          "employee_handbook.md|Remote work",
+          "warehouse_guide.md|Dispatch labels",
+          "employee_handbook.md|Leave requests"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 28.91,
+        "generated_answer": null
+      },
+      {
+        "id": "Q18",
+        "question": "How many working days in advance should planned time off be requested?",
+        "relevant": [
+          "employee_handbook.md|Leave requests"
+        ],
+        "gold_answer_fragments": [
+          "seven working days in advance"
+        ],
+        "ranked": [
+          "employee_handbook.md|Leave requests",
+          "employee_handbook.md|Remote work",
+          "course_rules.md|Assignment deadlines",
+          "employee_handbook.md|Incident reporting",
+          "deployment_notes.md|Service health"
+        ],
+        "api_sources": [
+          "employee_handbook.md|Leave requests",
+          "employee_handbook.md|Remote work",
+          "course_rules.md|Assignment deadlines",
+          "employee_handbook.md|Incident reporting",
+          "deployment_notes.md|Service health"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 1.0,
+            "mrr": 1.0
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 1.0,
+            "mrr": 1.0
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 17.02,
+        "generated_answer": null
+      },
+      {
+        "id": "Q19",
+        "question": "What documents describe how and when to report different kinds of incidents?",
+        "relevant": [
+          "operations_guide.md|Incident reporting",
+          "employee_handbook.md|Incident reporting"
+        ],
+        "gold_answer_fragments": [
+          "Send a status update every thirty minutes",
+          "report workplace accidents to their manager and human resources before the end of the shift"
+        ],
+        "ranked": [
+          "lab_safety.md|Equipment checks",
+          "employee_handbook.md|Incident reporting"
+        ],
+        "api_sources": [
+          "lab_safety.md|Equipment checks",
+          "employee_handbook.md|Incident reporting"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          },
+          "3": {
+            "precision": 0.3333333333333333,
+            "recall": 0.5,
+            "mrr": 0.5
+          },
+          "5": {
+            "precision": 0.2,
+            "recall": 0.5,
+            "mrr": 0.5
+          }
+        },
+        "all_gold_fragments_present": false,
+        "all_relevant_passages_present": false,
+        "api_ms": 27.289,
+        "generated_answer": null
+      },
+      {
+        "id": "Q20",
+        "question": "Which manuals specify frequency of temperature logging for different sensor locations?",
+        "relevant": [
+          "lake_manual.md|Temperature probes",
+          "greenhouse_manual.md|Temperature probes"
+        ],
+        "gold_answer_fragments": [
+          "logs water temperature once per hour",
+          "Air temperature sensors log every ten minutes"
+        ],
+        "ranked": [
+          "greenhouse_manual.md|Sensor calibration",
+          "greenhouse_manual.md|Temperature probes",
+          "lake_manual.md|Temperature probes",
+          "warehouse_guide.md|Cold storage"
+        ],
+        "api_sources": [
+          "greenhouse_manual.md|Sensor calibration",
+          "greenhouse_manual.md|Temperature probes",
+          "lake_manual.md|Temperature probes",
+          "warehouse_guide.md|Cold storage"
+        ],
+        "metrics": {
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "mrr": 0
+          },
+          "3": {
+            "precision": 0.6666666666666666,
+            "recall": 1.0,
+            "mrr": 0.5
+          },
+          "5": {
+            "precision": 0.4,
+            "recall": 1.0,
+            "mrr": 0.5
+          }
+        },
+        "all_gold_fragments_present": true,
+        "all_relevant_passages_present": true,
+        "api_ms": 69.438,
+        "generated_answer": null
+      }
+    ],
+    "unanswerables": [
+      {
+        "id": "U01",
+        "query": "quasar xenolith zirconium",
+        "type": "out_of_vocabulary",
+        "status": "insufficient_evidence",
+        "sources": 0,
+        "api_ms": 18.02,
+        "generated_answer": null
+      },
+      {
+        "id": "U02",
+        "query": "What is the exchange rate for Japanese yen?",
+        "type": "out_of_scope",
+        "status": "insufficient_evidence",
+        "sources": 0,
+        "api_ms": 8.545,
+        "generated_answer": null
+      },
+      {
+        "id": "U03",
+        "query": "What is the greenhouse Wi-Fi password?",
+        "type": "lexical_overlap",
+        "status": "insufficient_evidence",
+        "sources": 0,
+        "api_ms": 8.696,
+        "generated_answer": null
+      },
+      {
+        "id": "U04",
+        "query": "What is the library policy for borrowing laptops?",
+        "type": "lexical_overlap",
+        "status": "retrieval_only",
+        "sources": 3,
+        "api_ms": 11.983,
+        "generated_answer": null
+      },
+      {
+        "id": "U05",
+        "query": "Which cinema shows an animated film?",
+        "type": "out_of_scope",
+        "status": "insufficient_evidence",
+        "sources": 0,
+        "api_ms": 7.249,
+        "generated_answer": null
+      },
+      {
+        "id": "U06",
+        "query": "What is the exact cost of replacing a lake thermistor?",
+        "type": "lexical_overlap",
+        "status": "retrieval_only",
+        "sources": 3,
+        "api_ms": 15.408,
+        "generated_answer": null
+      },
+      {
+        "id": "U07",
+        "query": "zzquuxvrr zzxyplm",
+        "type": "out_of_vocabulary",
+        "status": "insufficient_evidence",
+        "sources": 0,
+        "api_ms": 14.855,
+        "generated_answer": null
+      },
+      {
+        "id": "U08",
+        "query": "What is the warehouse manager's telephone number?",
+        "type": "lexical_overlap",
+        "status": "retrieval_only",
+        "sources": 4,
+        "api_ms": 39.486,
+        "generated_answer": null
+      }
+    ]
+  },
+  "resource": {
+    "parent_cpu_seconds": 5.108,
+    "children_cpu_seconds": 15.046,
+    "parent_peak_rss_mib": 76.633,
+    "max_child_peak_rss_mib": 76.633,
+    "wall_seconds": 26.62
+  },
+  "limitations": [
+    "Small synthetic corpus, no independent human grading or live LLM.",
+    "ASGI in-process serial latency excludes browser, internet, hosted cold start and model inference.",
+    "Parent and max-child RSS measured separately; not combined instantaneous host memory.",
+    "Cached index valid only for immutable demo; private retrieval remains uncached.",
+    "Historical Phase 4 dense/hybrid/reranking comparisons not re-run; no ONNX or provider calls."
+  ]
+}

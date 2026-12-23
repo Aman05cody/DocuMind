@@ -1,6 +1,6 @@
 # DocuMind — project status
 Updated: 2026-12-23
-Current phase: **8 continuation (0.9.0): improved local private workspace; public frontend deployed by user, API availability and production verification pending.**
+Current phase: **8 continuation (0.9.0): improved local private workspace; public sample frontend/backend live and desktop retrieval/source inspection verified.**
 
 ## Completed
 - Phase 1: architecture/schema/API/security design, project repo, health endpoint.
@@ -53,5 +53,8 @@ Local development workspace implemented. Next.js 16.5.3 / React / TypeScript / T
 ## Phase 8 continuation — v0.9.0
 - Actual audit: GitHub main available, original Render deploy marked live but fresh HTTPS /health returned 502; user-created Vercel frontend root returned 200, API proxy requests 502. Vercel connector creation again forbidden. See docs/phase9_completion.md.
 - Local multi-account SQLite implementation and real session lifecycle, download, isolation, follow-up, explicit Groq opt-in, clickable generated citation links and upload progress. Public-only remains immutable/read-only.
-- 61 selected offline tests passed (73.61 s, Python 3.12.16, one dependency warning); provider tests injected mock only. Vercel/Next build and static export passed before minor proxy error message hardening. New browser binary unavailable, prior Phase 6 screenshots remain historical. No neural inference attempted. Prior evaluation unchanged.
-- Dedicated Neon free PostgreSQL investigated, not provisioned. Existing Supabase projects untouched. Hosted private persistence, actual Groq generation and neural runtime still gated. No portfolio/resume update until live public demo verified.
+- 61 selected offline tests passed (73.61 s, Python 3.12.16, one dependency warning); provider tests injected mock only. Vercel/Next final production build passed; static export passed. New local browser binary unavailable, prior Phase 6 screenshots remain historical; live public desktop browser verification succeeded. No neural inference attempted. Prior evaluation unchanged.
+- Dedicated Neon free PostgreSQL investigated, not provisioned. Existing Supabase projects untouched. Hosted private persistence, actual Groq generation and neural runtime still gated. Resume unchanged.
+- Fresh held-out benchmark: 12 documents / 36 passages, 20 answerable + 8 unanswerable; Recall@5 .775, Precision@5 .170, MRR .750, source validation 75/75. Cached median .256 ms vs rebuild 5.904 ms; p95 ASGI 1079.160 ms under this run's environment. Raw results evals/phase9_workspace.json. No LLM accuracy claim.
+
+- Live Render deployment dep-dcllv7e1egvs73cf6d90, source commit e7e7ab19bd0682e26aedf9d9fcdb6ff1e1c727b6. After initial 502, backend health and Vercel config, documents and ask returned HTTP 200; private documents HTTP 403. Desktop browser showed 12 docs/36 chunks and the exact S1 greenhouse irrigation excerpt. One natural-language preset had no result; no LLM answer. Hosted frontend commit and mobile browser flow not independently verified.

@@ -5,7 +5,7 @@ AI-powered document intelligence and knowledge retrieval platform.
 
 ## Release
 
-[Phase 8 continuation and verified scope](docs/phase9_completion.md). Public frontend: https://frontend-gilt-eight-34.vercel.app/ (user deployment; API initially unavailable). API: https://documind-api-cyx4.onrender.com/health. Local account mode is opt-in via DOCUMIND_AUTH_MODE=accounts; use loopback only. Optional provider calls require server enablement, key and per-question consent. Existing Phase 6 local screenshots in release archive are historical.
+[Phase 8 continuation and verified scope](docs/phase9_completion.md). Public frontend: https://frontend-gilt-eight-34.vercel.app/ (verified live read-only keyword demo). API: https://documind-api-cyx4.onrender.com/health. Local account mode is opt-in via DOCUMIND_AUTH_MODE=accounts; use loopback only. Optional provider calls require server enablement, key and per-question consent. Existing Phase 6 local screenshots in release archive are historical. Latest public desktop browser verified real indexed documents and source inspector.
 
 [Release runbook](docs/release.md) includes the public-only entry point and deployment verification checklist. Hosted private storage and live generation are not claimed.
 
@@ -14,6 +14,8 @@ AI-powered document intelligence and knowledge retrieval platform.
 Read [verified results and résumé bullet options](docs/phase7_results.md), [security audit](docs/phase7_audit.md), and [raw evaluation evidence](evals/phase7_workspace.json). The public demo uses an immutable keyword index; private data is uncached. No live LLM accuracy or production performance claims.
 
 ## Launch the real workspace
+
+For multi-account signup/login (loopback-only), follow [the v0.9 runbook](docs/phase9_completion.md). The token mode below remains supported.
 
 Use two PowerShell terminals. In terminal 1 (from the backend directory, after creating the Python environment and installing requirements below):
 
