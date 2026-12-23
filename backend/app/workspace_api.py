@@ -1,5 +1,6 @@
 """Phase 6 development workspace. Demo and private databases never share a path."""
 import json
+import logging
 import hashlib
 import os
 import secrets
@@ -69,7 +70,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
             if hosted_db is not None and hosted_ready:
                 hosted_db.close()
                 hosted_ready=False
-    app = FastAPI(title="DocuMind Workspace", version="1.0.0-rc.2", docs_url=None, redoc_url=None,lifespan=lifespan)
+    app = FastAPI(title="DocuMind Workspace", version="1.0.0-rc.3", docs_url=None, redoc_url=None,lifespan=lifespan)
     root = Path(root or os.getenv("DOCUMIND_DATA", str(BASE / "backend/data/workspace")))
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     lock = threading.RLock()
@@ -83,7 +84,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
     if hosted_db is not None:
         from app.postgres_store import HostedAccounts, HostedStore
         import psycopg
-        from psycopg_pool import PoolTimeout
+        from psycopg_pool import PoolTimeout, TooManyRequests
         accounts=HostedAccounts(hosted_db)
     embedder=getattr(hosted_db,"embedder",None)
     def private_enabled():
@@ -112,12 +113,21 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
 
     @app.exception_handler(sqlite3.Error)
     async def database_error(request, exc):
-        return JSONResponse({"detail":"Document storage temporarily unavailable"},status_code=503,
-                            headers={"Cache-Control":"no-store"})
+        # Log only safe error classification, never request body, SQL parameters or DSN.
+        auth_request=request.url.path.startswith("/api/auth/")
+        logging.getLogger("uvicorn.error").warning(
+            "storage failure area=%s exception=%s sqlstate=%s",
+            "auth" if auth_request else "workspace", type(exc).__name__,
+            getattr(exc,"sqlstate",None) or "-")
+        detail=("Account storage temporarily unavailable. Please retry shortly; if you just registered, try signing in."
+                if auth_request else "Document storage temporarily unavailable")
+        return JSONResponse({"detail":detail,"code":"storage_unavailable"},status_code=503,
+                            headers={"Cache-Control":"no-store","Retry-After":"3"})
 
     if hosted_db is not None:
         app.add_exception_handler(psycopg.Error,database_error)
         app.add_exception_handler(PoolTimeout,database_error)
+        app.add_exception_handler(TooManyRequests,database_error)
 
     def principal(request, scope):
         if scope == "demo":

@@ -40,6 +40,9 @@ def main():
     with os.fdopen(fd,"w") as f:json.dump(s,f)
     for f in forms:req("auth/signup","POST",f,expected=201,base=FRONT,origin=FRONT)
     mark("two isolated account registrations using Vercel proxy")
+    req("auth/signup","POST",forms[0],expected=400,base=FRONT,origin=FRONT)
+    req("auth/signup","POST",{**forms[0],"email":forms[0]["email"].upper()},expected=400,base=FRONT,origin=FRONT)
+    mark("duplicate and case-insensitive duplicate signup rejected")
     a1,b=map(login,forms)
     for t in (a1,b):
         assert req("private/documents",token=t)==[] and req("private/history",token=t)==[]

@@ -1,7 +1,7 @@
 # DocuMind
 AI-powered document intelligence and knowledge retrieval platform.
 
-**v1.0 RC.2 — private account production release candidate.** The existing Vercel frontend and Render API use Neon PostgreSQL for accounts, sessions, documents, passages and history. Public sample access is removed from the production entry point and UI. Release verification remains in progress.
+**v1.0 RC.3 — private account production release candidate.** The existing Vercel frontend and Render API use Neon PostgreSQL for accounts, sessions, documents, passages and history. Public sample access is removed from the production entry point and UI. Connection recovery validates each checked-out PostgreSQL connection and retries transient auth transactions once, safely handling a lost commit acknowledgement. Release verification remains in progress.
 
 - Frontend: https://frontend-gilt-eight-34.vercel.app/
 - API: https://documind-api-cyx4.onrender.com/health

@@ -2,6 +2,7 @@
 import hashlib
 import hmac
 import json
+import logging
 import secrets
 import time
 import uuid
@@ -12,7 +13,7 @@ import psycopg
 import certifi
 import numpy as np
 from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool
+from psycopg_pool import ConnectionPool, PoolTimeout, TooManyRequests
 
 from app.accounts import Accounts, AccountError, SESSION_SECONDS
 from app.ingestion.service import _parse, LEASE_S
@@ -68,6 +69,26 @@ CREATE TABLE IF NOT EXISTS dm_embeddings (
  FOREIGN KEY(owner,chunk_id) REFERENCES dm_chunks(owner,id) ON DELETE CASCADE
 );
 """
+LOG = logging.getLogger("uvicorn.error")
+
+
+def retryable_db_error(exc):
+    """Only retry transport/unavailable/serialization faults, never SQL/permission errors."""
+    if isinstance(exc, PoolTimeout):
+        return True
+    state = getattr(exc, "sqlstate", None)
+    if state:
+        return state.startswith("08") or state in {"57P01", "57P02", "57P03", "40001", "40P01"}
+    return isinstance(exc, (psycopg.OperationalError, psycopg.InterfaceError))
+
+
+def log_db_error(operation, exc, attempt):
+    # Class and SQLSTATE are safe diagnostics; libpq messages may contain private data.
+    LOG.warning("postgres operation=%s attempt=%s exception=%s sqlstate=%s retryable=%s",
+                operation, attempt, type(exc).__name__, getattr(exc, "sqlstate", None) or "-",
+                retryable_db_error(exc))
+
+
 class Database:
     def __init__(self, dsn, *, allow_local=False, embedder=None):
         self.embedder=embedder
@@ -77,16 +98,37 @@ class Database:
         if not allow_local and parse_qs(parsed.query).get("sslmode",[""])[0] not in ("require","verify-ca","verify-full"):
             raise ValueError("Hosted database requires TLS sslmode")
         # Force verification for hosted TCP, existing local DSNs only for explicit tests.
-        kwargs={"row_factory":dict_row,"connect_timeout":8,"prepare_threshold":None}
-        if not allow_local: kwargs.update(sslmode="verify-full",sslrootcert=certifi.where())
-        self.pool=ConnectionPool(dsn,kwargs=kwargs,min_size=0,max_size=3,timeout=12,open=False)
+        kwargs={"row_factory":dict_row,"connect_timeout":10,"prepare_threshold":None}
+        if not allow_local: kwargs.update(sslmode="verify-full",sslrootcert=certifi.where(),
+                                          keepalives=1,keepalives_idle=20,keepalives_interval=5,
+                                          keepalives_count=3,tcp_user_timeout=15000)
+        # Pooler connections can outlive Neon compute: validate every checkout.
+        self.pool=ConnectionPool(dsn,kwargs=kwargs,min_size=0,max_size=3,timeout=12,
+                                 max_idle=30,max_lifetime=300,max_waiting=16,
+                                 reconnect_timeout=25,check=ConnectionPool.check_connection,open=False)
+    def auth_transaction(self, operation, work):
+        """Retry at most once, including failed COMMIT; callers must be idempotent."""
+        for attempt in (1, 2):
+            try:
+                with self.pool.connection(timeout=12) as c:
+                    c.execute("SET LOCAL statement_timeout = '8s'")
+                    c.execute("SET LOCAL lock_timeout = '5s'")
+                    result=work(c)
+                return result
+            except (psycopg.Error, PoolTimeout, TooManyRequests) as exc:
+                log_db_error(operation, exc, attempt)
+                if attempt==2 or not retryable_db_error(exc):
+                    raise
+                time.sleep(0.25)
+
     def start(self):
         self.pool.open()
+        def migrate(c):
+            c.execute("SELECT pg_advisory_xact_lock(881702)")
+            for statement in (SCHEMA+(VECTOR_SCHEMA if self.embedder is not None else "")).split(";"):
+                if statement.strip(): c.execute(statement)
         try:
-            with self.pool.connection() as c:
-                c.execute("SELECT pg_advisory_xact_lock(881702)")
-                for statement in (SCHEMA+(VECTOR_SCHEMA if self.embedder is not None else "")).split(";"):
-                    if statement.strip(): c.execute(statement)
+            self.auth_transaction("startup_schema", migrate)
         except Exception:
             self.pool.close()
             raise
@@ -100,38 +142,47 @@ class HostedAccounts:
         salt=secrets.token_bytes(16)
         digest=Accounts.password_hash(password,salt)
         owner=str(uuid.uuid4())
-        try:
-            with self.db.pool.connection() as c:
-                c.execute("SELECT pg_advisory_xact_lock(881703)")
-                if c.execute("SELECT count(*) AS n FROM dm_users").fetchone()["n"]>=MAX_ACCOUNTS: raise AccountError("Account capacity reached")
-                c.execute("INSERT INTO dm_users VALUES(%s,%s,%s,%s)",(owner,email,salt,digest))
-        except psycopg.errors.UniqueViolation: raise AccountError("Unable to create account; try signing in") from None
-        return owner
+        def create(c):
+            c.execute("SELECT pg_advisory_xact_lock(881703)")
+            # A lost COMMIT acknowledgement may mean the insert already succeeded.
+            # Only this request's stable, random owner may be treated as success.
+            existing=c.execute("SELECT id FROM dm_users WHERE email=%s",(email,)).fetchone()
+            if existing:
+                if existing["id"]==owner: return owner
+                raise AccountError("Unable to create account; try signing in")
+            if c.execute("SELECT count(*) AS n FROM dm_users").fetchone()["n"]>=MAX_ACCOUNTS:
+                raise AccountError("Account capacity reached")
+            inserted=c.execute("INSERT INTO dm_users(id,email,salt,password_hash) VALUES(%s,%s,%s,%s) ON CONFLICT(email) DO NOTHING RETURNING id",(owner,email,salt,digest)).fetchone()
+            if not inserted: raise AccountError("Unable to create account; try signing in")
+            return owner
+        return self.db.auth_transaction("signup",create)
     def login(self,email,password):
         email=Accounts.email(email)
         if not 1<=len(password)<=128: raise AccountError("Invalid credentials")
-        with self.db.pool.connection() as c:
-            row=c.execute("SELECT id,salt,password_hash FROM dm_users WHERE email=%s",(email,)).fetchone()
+        row=self.db.auth_transaction("login_lookup",lambda c:c.execute("SELECT id,salt,password_hash FROM dm_users WHERE email=%s",(email,)).fetchone())
         digest=Accounts.password_hash(password,bytes(row["salt"]) if row else b"\0"*16)
         if not row or not hmac.compare_digest(digest,bytes(row["password_hash"])): raise AccountError("Invalid credentials")
         t=secrets.token_urlsafe(32); now=time.time()
-        with self.db.pool.connection() as c:
-            c.execute("SELECT id FROM dm_users WHERE id=%s FOR UPDATE",(row["id"],))
+        token_digest=Accounts.digest(t)
+        def issue(c):
+            if not c.execute("SELECT id FROM dm_users WHERE id=%s FOR UPDATE",(row["id"],)).fetchone():
+                raise AccountError("Invalid credentials")
+            # If COMMIT succeeded but its acknowledgement was lost, keep the same token.
+            if c.execute("SELECT 1 FROM dm_sessions WHERE digest=%s AND user_id=%s",(token_digest,row["id"])).fetchone():
+                return
             c.execute("DELETE FROM dm_sessions WHERE expires<=%s",(now,))
             c.execute("DELETE FROM dm_sessions WHERE user_id=%s AND digest NOT IN (SELECT digest FROM dm_sessions WHERE user_id=%s ORDER BY expires DESC LIMIT 4)",(row["id"],row["id"]))
-            c.execute("INSERT INTO dm_sessions VALUES(%s,%s,%s)",(Accounts.digest(t),row["id"],now+SESSION_SECONDS))
+            c.execute("INSERT INTO dm_sessions VALUES(%s,%s,%s)",(token_digest,row["id"],now+SESSION_SECONDS))
+        self.db.auth_transaction("login_session",issue)
         return t
     def verify(self,t):
-        with self.db.pool.connection() as c:
-            r=c.execute("SELECT user_id FROM dm_sessions WHERE digest=%s AND expires>%s",(Accounts.digest(t),time.time())).fetchone()
+        r=self.db.auth_transaction("verify_session",lambda c:c.execute("SELECT user_id FROM dm_sessions WHERE digest=%s AND expires>%s",(Accounts.digest(t),time.time())).fetchone())
         if not r: raise AccountError("Invalid or expired session")
         return r["user_id"]
     def logout(self,t):
-        with self.db.pool.connection() as c:
-            c.execute("DELETE FROM dm_sessions WHERE digest=%s",(Accounts.digest(t),))
+        self.db.auth_transaction("logout",lambda c:c.execute("DELETE FROM dm_sessions WHERE digest=%s",(Accounts.digest(t),)))
     def profile(self,owner):
-        with self.db.pool.connection() as c:
-            r=c.execute("SELECT email FROM dm_users WHERE id=%s",(owner,)).fetchone()
+        r=self.db.auth_transaction("profile",lambda c:c.execute("SELECT email FROM dm_users WHERE id=%s",(owner,)).fetchone())
         if not r: raise AccountError("Invalid account")
         return r
 
