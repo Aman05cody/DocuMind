@@ -1,9 +1,11 @@
 # DocuMind
 AI-powered document intelligence and knowledge retrieval platform.
 
-**Phase 8 release candidate — evaluated local document workspace and gated read-only hosted demo.** Next.js UI and authenticated FastAPI workspace endpoints. Keyword retrieval-only mode is active; hosted Supabase persistence and live Groq are not verified.
+**Version 0.9.0 — local multi-account document workspace and gated read-only hosted demo.** Next.js UI and authenticated FastAPI workspace endpoints. Keyword retrieval-only mode is active; hosted Supabase persistence and live Groq are not verified.
 
 ## Release
+
+[Phase 8 continuation and verified scope](docs/phase9_completion.md). Public frontend: https://frontend-gilt-eight-34.vercel.app/ (user deployment; API initially unavailable). API: https://documind-api-cyx4.onrender.com/health. Local account mode is opt-in via DOCUMIND_AUTH_MODE=accounts; use loopback only. Optional provider calls require server enablement, key and per-question consent. Existing Phase 6 local screenshots in release archive are historical.
 
 [Release runbook](docs/release.md) includes the public-only entry point and deployment verification checklist. Hosted private storage and live generation are not claimed.
 

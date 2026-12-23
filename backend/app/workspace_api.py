@@ -10,11 +10,11 @@ import uuid
 from collections import defaultdict, deque
 from contextlib import closing, asynccontextmanager
 from pathlib import Path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urlsplit, quote
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field, ValidationError
 from starlette.concurrency import run_in_threadpool
 
@@ -23,19 +23,27 @@ from app.ingestion.config import IngestionError, Limits
 from app.embeddings.local import VectorStore
 from app.retrieval.search import SearchEngine, FrozenDemoSearch, Filters
 from app.generation.pipeline import answer
+from app.generation.provider import GroqProvider, ProviderError
+from app.accounts import Accounts, AccountError
 
 BASE = Path(__file__).resolve().parents[2]
 
 class LexicalOnly:
     model_key = "keyword-only"
 
+class Credentials(BaseModel):
+    email: str = Field(min_length=3,max_length=254)
+    password: str = Field(min_length=1,max_length=128)
+
 class Question(BaseModel):
     question: str = Field(min_length=1, max_length=2000)
     document_ids: list[str] = Field(default_factory=list, max_length=20)
     top_k: int = Field(default=5, ge=1, le=10)
     mode: str = Field(default="qa", pattern="^(qa|summary|search)$")
+    follow_up: bool = False
+    allow_provider: bool = False
 
-def create_app(root=None, verify=None, demo_limit=30, public_only=False):
+def create_app(root=None, verify=None, demo_limit=30, public_only=False, provider_override=None):
     demo_engine = None
     @asynccontextmanager
     async def lifespan(app):
@@ -46,7 +54,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False):
             if demo_engine is not None:
                 demo_engine.close()
                 demo_engine=None
-    app = FastAPI(title="DocuMind Workspace", version="0.8.0", docs_url=None, redoc_url=None,lifespan=lifespan)
+    app = FastAPI(title="DocuMind Workspace", version="0.9.0", docs_url=None, redoc_url=None,lifespan=lifespan)
     root = Path(root or os.getenv("DOCUMIND_DATA", str(BASE / "backend/data/workspace")))
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     lock = threading.RLock()
@@ -56,6 +64,11 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False):
     token = os.getenv("DOCUMIND_LOCAL_TOKEN", "")
     url = os.getenv("SUPABASE_URL", "").rstrip("/")
     key = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
+    accounts = Accounts(root/"accounts.sqlite") if auth_mode=="accounts" and not public_only else None
+    provider = None
+    if not public_only and os.getenv("DOCUMIND_ENABLE_GROQ")=="1":
+        try: provider = provider_override or GroqProvider()
+        except ProviderError: pass
 
     @app.middleware("http")
     async def no_cache(request, call_next):
@@ -93,6 +106,9 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False):
                 return str(uuid.UUID(str(verify(supplied))))
             except (ValueError, TypeError):
                 raise HTTPException(401, "Invalid session")
+        if accounts is not None:
+            try: return accounts.verify(supplied)
+            except AccountError: raise HTTPException(401,"Invalid or expired session") from None
         if auth_mode == "local":
             if len(token)<24:
                 raise HTTPException(503, "Configure a local workspace token (24+ characters)")
@@ -160,13 +176,45 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False):
     def clear(ds):
         with closing(ds._connect()) as c,c: c.execute("DELETE FROM history")
 
+    async def credentials(request):
+        if accounts is None: raise HTTPException(403,"Local account authentication is disabled")
+        await run_in_threadpool(rate,request,"account-auth",12)
+        data=bytearray()
+        async for chunk in request.stream():
+            if len(data)+len(chunk)>4096: raise HTTPException(413,"Credentials payload too large")
+            data.extend(chunk)
+        try: return Credentials.model_validate_json(data)
+        except ValidationError: raise HTTPException(422,"Invalid credentials payload")
+
+    @app.post("/api/auth/signup",status_code=201)
+    async def signup(request:Request):
+        c=await credentials(request)
+        try:
+            await run_in_threadpool(accounts.signup,c.email,c.password)
+        except AccountError as exc: raise HTTPException(400,str(exc)) from None
+        return {"created":True}
+
+    @app.post("/api/auth/login")
+    async def login(request:Request):
+        c=await credentials(request)
+        try: t=await run_in_threadpool(accounts.login,c.email,c.password)
+        except AccountError: raise HTTPException(401,"Invalid credentials") from None
+        return {"token":t,"expires_in":43200}
+
+    @app.post("/api/auth/logout")
+    def logout(request:Request):
+        if accounts is None: raise HTTPException(403,"Local account authentication is disabled")
+        principal(request,"private")
+        accounts.logout(request.headers["authorization"][7:])
+        return {"logged_out":True}
+
     @app.get("/health")
     def health():
-        return {"status":"ok","mode":"public_demo" if public_only else "local_development","generation":"retrieval_only"}
+        return {"status":"ok","mode":"public_demo" if public_only else "local_development","generation":"opt_in_groq" if provider else "retrieval_only"}
 
     @app.get("/api/config")
     def config():
-        return {"auth_mode":auth_mode,"private_configured":bool(not public_only and (verify or (auth_mode=="local" and len(token)>=24) or (auth_mode=="supabase" and url and key))), "strategy":"keyword","generation":"retrieval_only","storage":"read-only sample" if public_only else "local development"}
+        return {"auth_mode":auth_mode,"private_configured":bool(not public_only and (verify or accounts is not None or (auth_mode=="local" and len(token)>=24) or (auth_mode=="supabase" and url and key))), "strategy":"keyword","generation":"opt_in_groq" if provider else "retrieval_only","storage":"read-only sample" if public_only else "local development"}
 
     @app.get("/api/{scope}/documents")
     def documents(scope:str, request:Request):
@@ -179,6 +227,16 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False):
         with lock:
             metadata=ds.get(doc)
             return {"document":metadata,"chunks":ds.chunks(doc) if metadata["status"]=="ready" else []}
+
+    @app.get("/api/{scope}/documents/{doc}/download")
+    def download(scope:str,doc:str,request:Request):
+        _,ds=access(request,scope,quota=True)
+        with lock,closing(ds._connect()) as c:
+            row=c.execute("SELECT name,original FROM documents WHERE id=?",(doc,)).fetchone()
+            if row is None: raise HTTPException(404,"Document not found")
+            return Response(row["original"],media_type="application/octet-stream",headers={
+                "Content-Disposition":"attachment; filename*=UTF-8''"+quote(row["name"],safe=""),
+                "X-Content-Type-Options":"nosniff"})
 
     @app.post("/api/{scope}/documents")
     async def upload(scope:str, request:Request):
@@ -239,9 +297,21 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False):
                     result={"status":"retrieval_only","sources":engine.search(query.question,strategy="keyword",top_k=query.top_k,filters=f),"notice":"Ranked keyword matches; no LLM answer generated."}
                     for i,s in enumerate(result["sources"]): s["source_id"]=f"S{i+1}"
                 else:
-                    result=answer(engine,query.question,filters=f,mode=query.mode,top_k=query.top_k)
+                    history=[]
+                    if query.follow_up and owner!="demo" and query.mode=="qa":
+                        with closing(ds._connect()) as c:
+                            for row in c.execute("SELECT payload FROM history ORDER BY id DESC LIMIT 3"):
+                                prior=json.loads(row[0])
+                                if prior.get("mode")=="qa" and prior.get("document_ids",[])==query.document_ids:
+                                    history.append(prior["question"][:350])
+                        history.reverse()
+                    if history and len(history[-1])+len(query.question)+1>2000: history=[]
+                    chosen=provider if owner!="demo" and query.allow_provider else None
+                    if chosen: rate(None,"provider-global",6)
+                    result=answer(engine,query.question,filters=f,mode=query.mode,top_k=query.top_k,
+                                  provider=chosen,history=history)
             except ValueError as exc: raise HTTPException(400,str(exc))
-            entry={"question":query.question,"result":result,"mode":query.mode,"time":time.time()}
+            entry={"question":query.question,"result":result,"mode":query.mode,"document_ids":query.document_ids,"time":time.time()}
             if owner!="demo":
                 with closing(ds._connect()) as c,c:
                     c.execute("INSERT INTO history(payload) VALUES(?)",(json.dumps(entry),))

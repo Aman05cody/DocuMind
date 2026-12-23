@@ -18,3 +18,8 @@ supabase/.temp/
 
 smoke-output/
 *.tsbuildinfo
+
+# Temporary static-export build and generated assets
+frontend/out/
+frontend/.api-for-ssr/
+frontend/next.config.mjs

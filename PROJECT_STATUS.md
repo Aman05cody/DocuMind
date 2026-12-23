@@ -1,6 +1,6 @@
 # DocuMind — project status
 Updated: 2026-12-23
-Current phase: **8/8: local release candidate and free read-only API deployed; public frontend and full cloud functionality pending.**
+Current phase: **8 continuation (0.9.0): improved local private workspace; public frontend deployed by user, API availability and production verification pending.**
 
 ## Completed
 - Phase 1: architecture/schema/API/security design, project repo, health endpoint.
@@ -49,3 +49,9 @@ Local development workspace implemented. Next.js 16.5.3 / React / TypeScript / T
 - GitHub source published to https://github.com/Aman05cody/DocuMind (main, source commit 58ab9eba30d593b507f2abe208aaf854635ec7fd). Text files published; prior browser PNGs retained in local release archive.
 - Authorized Render Free compute, Singapore: https://documind-api-cyx4.onrender.com/health; deployment dep-dclcs5l6e07s73bfso60 live on the source commit. Actual HTTPS checks: health 200, config 200 (private disabled), 12 synthetic sample documents, retrieval POST 200 (actual thermistor excerpts, no generated answer), private documents and history 403 with supplied dummy token. No unrelated services changed. Free compute may sleep or hit shared quota.
 - Vercel Hobby frontend project creation via connector returned 403 Forbidden; CLI unavailable, browser dashboard requires sign-in. No verified public frontend at release packaging time. Portfolio/resume unchanged. Full private cloud deployment still requires a separate Supabase slot and live verification; neither existing Supabase project was modified. Groq key/live generation and neural runtime revalidation remain pending.
+
+## Phase 8 continuation — v0.9.0
+- Actual audit: GitHub main available, original Render deploy marked live but fresh HTTPS /health returned 502; user-created Vercel frontend root returned 200, API proxy requests 502. Vercel connector creation again forbidden. See docs/phase9_completion.md.
+- Local multi-account SQLite implementation and real session lifecycle, download, isolation, follow-up, explicit Groq opt-in, clickable generated citation links and upload progress. Public-only remains immutable/read-only.
+- 61 selected offline tests passed (73.61 s, Python 3.12.16, one dependency warning); provider tests injected mock only. Vercel/Next build and static export passed before minor proxy error message hardening. New browser binary unavailable, prior Phase 6 screenshots remain historical. No neural inference attempted. Prior evaluation unchanged.
+- Dedicated Neon free PostgreSQL investigated, not provisioned. Existing Supabase projects untouched. Hosted private persistence, actual Groq generation and neural runtime still gated. No portfolio/resume update until live public demo verified.
