@@ -5,7 +5,7 @@ AI-powered document intelligence and knowledge retrieval platform.
 
 ## v1.0 RC — new landing, authentication and storage adapter
 
-[Release candidate architecture, security, setup and test evidence](docs/phase10_rc.md). Local browser verified signup, upload, retrieval, citations, logout/login and persistent session reload. Hosted private mode requires an authorized Neon database and real integration tests.
+[Release candidate architecture, security, setup and test evidence](docs/phase10_rc.md). Local browser verified signup, upload, retrieval, citations, logout/login and persistent session reload. Hosted private mode is configured on the authorized Neon database and live API readiness is verified. Real hosted signup/upload/isolation/restart integration tests remain pending; generation is retrieval-only until Groq is configured.
 
 ## Release
 
