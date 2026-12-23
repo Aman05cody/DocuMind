@@ -10,6 +10,7 @@ import uuid
 from collections import defaultdict, deque
 from contextlib import closing, asynccontextmanager
 from pathlib import Path
+from types import SimpleNamespace
 from urllib.parse import unquote, urlsplit, quote
 
 import httpx
@@ -43,28 +44,46 @@ class Question(BaseModel):
     follow_up: bool = False
     allow_provider: bool = False
 
-def create_app(root=None, verify=None, demo_limit=30, public_only=False, provider_override=None):
+def create_app(root=None, verify=None, demo_limit=30, public_only=False, provider_override=None, hosted_db=None):
     demo_engine = None
+    hosted_ready = False
     @asynccontextmanager
     async def lifespan(app):
-        nonlocal demo_engine
-        if public_only: await run_in_threadpool(store,"demo")
+        nonlocal demo_engine, hosted_ready
+        if hosted_db is not None:
+            try:
+                await run_in_threadpool(hosted_db.start)
+                hosted_ready=True
+            except Exception:
+                # Keep public sample available, never fallback private data to disk.
+                hosted_ready=False
+        if public_only or hosted_db is not None: await run_in_threadpool(store,"demo")
         try: yield
         finally:
             if demo_engine is not None:
                 demo_engine.close()
                 demo_engine=None
-    app = FastAPI(title="DocuMind Workspace", version="0.9.0", docs_url=None, redoc_url=None,lifespan=lifespan)
+            if hosted_db is not None and hosted_ready:
+                hosted_db.close()
+                hosted_ready=False
+    app = FastAPI(title="DocuMind Workspace", version="1.0.0-rc.1", docs_url=None, redoc_url=None,lifespan=lifespan)
     root = Path(root or os.getenv("DOCUMIND_DATA", str(BASE / "backend/data/workspace")))
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     lock = threading.RLock()
     limits = defaultdict(deque)
     demo = None
-    auth_mode = "disabled" if public_only else os.getenv("DOCUMIND_AUTH_MODE", "local")
+    auth_mode = "accounts" if hosted_db is not None else "disabled" if public_only else os.getenv("DOCUMIND_AUTH_MODE", "local")
     token = os.getenv("DOCUMIND_LOCAL_TOKEN", "")
     url = os.getenv("SUPABASE_URL", "").rstrip("/")
     key = os.getenv("SUPABASE_PUBLISHABLE_KEY", "")
-    accounts = Accounts(root/"accounts.sqlite") if auth_mode=="accounts" and not public_only else None
+    accounts = Accounts(root/"accounts.sqlite") if auth_mode=="accounts" and not public_only and hosted_db is None else None
+    if hosted_db is not None:
+        from app.postgres_store import HostedAccounts, HostedStore
+        import psycopg
+        from psycopg_pool import PoolTimeout
+        accounts=HostedAccounts(hosted_db)
+    def private_enabled():
+        return not public_only and (hosted_db is None or hosted_ready)
     provider = None
     if not public_only and os.getenv("DOCUMIND_ENABLE_GROQ")=="1":
         try: provider = provider_override or GroqProvider()
@@ -72,7 +91,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
 
     @app.middleware("http")
     async def no_cache(request, call_next):
-        if public_only and request.url.path.startswith("/api/demo/") and request.method=="GET":
+        if (public_only or hosted_db is not None) and request.url.path.startswith("/api/demo/") and request.method=="GET":
             try: await run_in_threadpool(rate,request,"demo-read",180)
             except HTTPException as exc:
                 return JSONResponse({"detail":exc.detail},status_code=exc.status_code,headers={"Cache-Control":"no-store",**(exc.headers or {})})
@@ -90,12 +109,16 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
         return JSONResponse({"detail":"Document storage temporarily unavailable"},status_code=503,
                             headers={"Cache-Control":"no-store"})
 
+    if hosted_db is not None:
+        app.add_exception_handler(psycopg.Error,database_error)
+        app.add_exception_handler(PoolTimeout,database_error)
+
     def principal(request, scope):
         if scope == "demo":
             return "demo"
         if scope != "private":
             raise HTTPException(404, "Unknown workspace")
-        if public_only or auth_mode=="disabled":
+        if not private_enabled() or auth_mode=="disabled":
             raise HTTPException(403,"Private workspaces are disabled in this public demo")
         credential = request.headers.get("authorization", "")
         if not credential.startswith("Bearer ") or len(credential)>8192:
@@ -162,6 +185,9 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
                             raise HTTPException(503,"Sample workspace integrity check failed")
                     demo=ds
                 return demo
+        if hosted_db is not None:
+            if not hosted_ready: raise HTTPException(503,"Private storage unavailable")
+            return HostedStore(hosted_db,owner)
         ds=DocumentStore(root/"private"/owner/"documents.sqlite")
         with closing(ds._connect()) as c:
             c.execute("CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)")
@@ -174,10 +200,11 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
         return owner,store(owner)
 
     def clear(ds):
+        if hosted_db is not None: return ds.clear()
         with closing(ds._connect()) as c,c: c.execute("DELETE FROM history")
 
     async def credentials(request):
-        if accounts is None: raise HTTPException(403,"Local account authentication is disabled")
+        if accounts is None or not private_enabled(): raise HTTPException(403,"Account authentication is unavailable")
         await run_in_threadpool(rate,request,"account-auth",12)
         data=bytearray()
         async for chunk in request.stream():
@@ -203,18 +230,23 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
 
     @app.post("/api/auth/logout")
     def logout(request:Request):
-        if accounts is None: raise HTTPException(403,"Local account authentication is disabled")
+        if accounts is None or not private_enabled(): raise HTTPException(403,"Account authentication is unavailable")
         principal(request,"private")
         accounts.logout(request.headers["authorization"][7:])
         return {"logged_out":True}
 
+    @app.get("/api/auth/session")
+    def session(request:Request):
+        owner=principal(request,"private")
+        return {"authenticated":True, **(accounts.profile(owner) if hosted_db is not None else {})}
+
     @app.get("/health")
     def health():
-        return {"status":"ok","mode":"public_demo" if public_only else "local_development","generation":"opt_in_groq" if provider else "retrieval_only"}
+        return {"status":"ok","mode":"hosted_private" if hosted_ready else "public_demo" if public_only or hosted_db is not None else "local_development","generation":"opt_in_groq" if provider else "retrieval_only"}
 
     @app.get("/api/config")
     def config():
-        return {"auth_mode":auth_mode,"private_configured":bool(not public_only and (verify or accounts is not None or (auth_mode=="local" and len(token)>=24) or (auth_mode=="supabase" and url and key))), "strategy":"keyword","generation":"opt_in_groq" if provider else "retrieval_only","storage":"read-only sample" if public_only else "local development"}
+        return {"auth_mode":auth_mode if private_enabled() else "disabled","private_configured":bool(private_enabled() and (verify or accounts is not None or (auth_mode=="local" and len(token)>=24) or (auth_mode=="supabase" and url and key))), "strategy":"keyword","generation":"opt_in_groq" if provider else "retrieval_only","storage":"postgresql" if hosted_ready else "read-only sample" if public_only or hosted_db is not None else "local development"}
 
     @app.get("/api/{scope}/documents")
     def documents(scope:str, request:Request):
@@ -231,11 +263,15 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
     @app.get("/api/{scope}/documents/{doc}/download")
     def download(scope:str,doc:str,request:Request):
         _,ds=access(request,scope,quota=True)
-        with lock,closing(ds._connect()) as c:
-            row=c.execute("SELECT name,original FROM documents WHERE id=?",(doc,)).fetchone()
-            if row is None: raise HTTPException(404,"Document not found")
-            return Response(row["original"],media_type="application/octet-stream",headers={
-                "Content-Disposition":"attachment; filename*=UTF-8''"+quote(row["name"],safe=""),
+        with lock:
+            if hosted_db is not None and scope=="private": name,original=ds.original(doc)
+            else:
+                with closing(ds._connect()) as c:
+                    row=c.execute("SELECT name,original FROM documents WHERE id=?",(doc,)).fetchone()
+                    if row is None: raise HTTPException(404,"Document not found")
+                    name,original=row["name"],row["original"]
+            return Response(original,media_type="application/octet-stream",headers={
+                "Content-Disposition":"attachment; filename*=UTF-8''"+quote(name,safe=""),
                 "X-Content-Type-Options":"nosniff"})
 
     @app.post("/api/{scope}/documents")
@@ -244,8 +280,8 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
         name=unquote(request.headers.get("x-document-name",""))
         data=bytearray()
         async for chunk in request.stream():
-            if len(data)+len(chunk)>Limits().upload_bytes:
-                raise HTTPException(413,"File exceeds 5 MiB")
+            if len(data)+len(chunk)>ds.limits.upload_bytes:
+                raise HTTPException(413,"File exceeds workspace upload limit")
             data.extend(chunk)
         def add():
             with lock: return ds.add(name, bytes(data))
@@ -289,7 +325,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
             if owner=="demo":
                 if demo_engine is None: demo_engine=FrozenDemoSearch(VectorStore(ds,LexicalOnly()))
                 engine=demo_engine
-            else: engine=SearchEngine(VectorStore(ds,LexicalOnly()))
+            else: engine=SearchEngine(SimpleNamespace(docs=ds,embedder=LexicalOnly()) if hosted_db is not None else VectorStore(ds,LexicalOnly()))
             try:
                 for doc in query.document_ids: ds.get(doc)
                 f=Filters(tuple(query.document_ids))
@@ -299,11 +335,13 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
                 else:
                     history=[]
                     if query.follow_up and owner!="demo" and query.mode=="qa":
-                        with closing(ds._connect()) as c:
-                            for row in c.execute("SELECT payload FROM history ORDER BY id DESC LIMIT 3"):
-                                prior=json.loads(row[0])
-                                if prior.get("mode")=="qa" and prior.get("document_ids",[])==query.document_ids:
-                                    history.append(prior["question"][:350])
+                        if hosted_db is not None: previous=ds.history(3)
+                        else:
+                            with closing(ds._connect()) as c:
+                                previous=[json.loads(row[0]) for row in c.execute("SELECT payload FROM history ORDER BY id DESC LIMIT 3")]
+                        for prior in previous:
+                            if prior.get("mode")=="qa" and prior.get("document_ids",[])==query.document_ids:
+                                history.append(prior["question"][:350])
                         history.reverse()
                     if history and len(history[-1])+len(query.question)+1>2000: history=[]
                     chosen=provider if owner!="demo" and query.allow_provider else None
@@ -313,6 +351,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
             except ValueError as exc: raise HTTPException(400,str(exc))
             entry={"question":query.question,"result":result,"mode":query.mode,"document_ids":query.document_ids,"time":time.time()}
             if owner!="demo":
+                if hosted_db is not None: return ds.save_history(entry)
                 with closing(ds._connect()) as c,c:
                     c.execute("INSERT INTO history(payload) VALUES(?)",(json.dumps(entry),))
                     c.execute("DELETE FROM history WHERE id NOT IN (SELECT id FROM history ORDER BY id DESC LIMIT 40)")
@@ -323,6 +362,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
         owner=principal(request,scope)
         if owner=="demo": return []
         ds=store(owner)
+        if hosted_db is not None: return ds.history()
         with lock, closing(ds._connect()) as c:
             return [json.loads(r[0]) for r in c.execute("SELECT payload FROM history ORDER BY id DESC LIMIT 40")]
 
@@ -331,6 +371,28 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
         _,ds=access(request,scope,True)
         with lock: clear(ds)
         return {"cleared":True}
+
+    @app.delete("/api/private/history/{entry}")
+    def delete_entry(entry:str,request:Request):
+        _,ds=access(request,"private",True,True)
+        if hosted_db is None: raise HTTPException(409,"Individual conversation actions require hosted storage")
+        ds.change_history(entry)
+        return {"deleted":True}
+
+    @app.patch("/api/private/history/{entry}")
+    async def rename_entry(entry:str,request:Request):
+        _,ds=await run_in_threadpool(access,request,"private",True,True)
+        if hosted_db is None: raise HTTPException(409,"Individual conversation actions require hosted storage")
+        data=bytearray()
+        async for chunk in request.stream():
+            if len(data)+len(chunk)>2048: raise HTTPException(413,"Title too large")
+            data.extend(chunk)
+        try:
+            title=json.loads(data)["title"]
+            if not isinstance(title,str) or not 1<=len(title.strip())<=100: raise ValueError()
+        except (ValueError,TypeError,KeyError): raise HTTPException(422,"Invalid title") from None
+        await run_in_threadpool(ds.change_history,entry,title.strip())
+        return {"renamed":True}
 
     @app.get("/api/evaluation")
     def evaluation():

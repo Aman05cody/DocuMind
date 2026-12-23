@@ -98,6 +98,7 @@ class SearchEngine:
         self.store=vector_store;self.model=vector_store.embedder;self.reranker=reranker
 
     def _snapshot(self, f):
+        if hasattr(self.store.docs,"snapshot"): return self.store.docs.snapshot(f)
         sql="""SELECT c.id AS chunk_id,c.document_id,c.version,c.ordinal,c.block_index,c.char_start,c.char_end,
               c.text,c.page_start,c.page_end,c.section_path,d.name,d.mime,e.vector
               FROM chunks c JOIN documents d ON d.id=c.document_id

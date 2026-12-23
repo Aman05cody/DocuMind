@@ -1,7 +1,11 @@
 # DocuMind
 AI-powered document intelligence and knowledge retrieval platform.
 
-**Version 0.9.0 — local multi-account document workspace and gated read-only hosted demo.** Next.js UI and authenticated FastAPI workspace endpoints. Keyword retrieval-only mode is active; hosted Supabase persistence and live Groq are not verified.
+**Previous verified production release 0.9.0 — local multi-account document workspace and gated read-only hosted demo.** Next.js UI and authenticated FastAPI workspace endpoints. Keyword retrieval-only mode is active; hosted Supabase persistence and live Groq are not verified.
+
+## v1.0 RC — new landing, authentication and storage adapter
+
+[Release candidate architecture, security, setup and test evidence](docs/phase10_rc.md). Local browser verified signup, upload, retrieval, citations, logout/login and persistent session reload. Hosted private mode requires an authorized Neon database and real integration tests.
 
 ## Release
 

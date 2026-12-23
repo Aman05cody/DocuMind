@@ -1,0 +1,240 @@
+"""Hosted persistence adapter. Dedicated database only; no private local-file fallback."""
+import hashlib
+import hmac
+import json
+import secrets
+import time
+import uuid
+from pathlib import Path
+from urllib.parse import urlsplit,parse_qs
+
+import psycopg
+import certifi
+from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
+
+from app.accounts import Accounts, AccountError, SESSION_SECONDS
+from app.ingestion.service import _parse, LEASE_S
+from app.ingestion.chunking import chunk_blocks, TOKENIZER_REVISION
+from app.ingestion.parsers import validate_bytes, SUPPORTED
+from app.ingestion.config import IngestionError, Limits
+
+# Leave free-plan headroom for index, TOAST, history and MVCC growth.
+MAX_ACCOUNTS=20
+MAX_USER_BYTES=10*1024*1024
+MAX_TOTAL_BYTES=150*1024*1024
+SCHEMA="""
+CREATE TABLE IF NOT EXISTS dm_users (
+ id text PRIMARY KEY, email text UNIQUE NOT NULL, salt bytea NOT NULL,
+ password_hash bytea NOT NULL
+);
+CREATE TABLE IF NOT EXISTS dm_sessions (
+ digest bytea PRIMARY KEY, user_id text NOT NULL REFERENCES dm_users(id) ON DELETE CASCADE,
+ expires double precision NOT NULL
+);
+CREATE INDEX IF NOT EXISTS dm_sessions_owner ON dm_sessions(user_id);
+CREATE TABLE IF NOT EXISTS dm_documents (
+ owner text NOT NULL REFERENCES dm_users(id) ON DELETE CASCADE,
+ id text NOT NULL, name text NOT NULL, mime text NOT NULL, ext text NOT NULL,
+ sha256 text NOT NULL, original bytea NOT NULL, byte_size integer NOT NULL,
+ status text NOT NULL CHECK(status IN ('processing','ready','failed')),
+ version integer NOT NULL, updated_at double precision NOT NULL, job_token text NOT NULL,
+ error_code text, warnings text NOT NULL DEFAULT '[]', tokenizer_revision text,
+ chunk_tokens integer, overlap_tokens integer,
+ PRIMARY KEY(owner,id), UNIQUE(owner,sha256)
+);
+CREATE TABLE IF NOT EXISTS dm_chunks (
+ owner text NOT NULL, id text NOT NULL, document_id text NOT NULL,
+ version integer NOT NULL, ordinal integer NOT NULL, block_index integer NOT NULL,
+ text text NOT NULL, page_start integer, page_end integer, section_path text NOT NULL,
+ char_start integer NOT NULL, char_end integer NOT NULL, token_count integer NOT NULL,
+ text_sha256 text NOT NULL, PRIMARY KEY(owner,id),
+ FOREIGN KEY(owner,document_id) REFERENCES dm_documents(owner,id) ON DELETE CASCADE,
+ UNIQUE(owner,document_id,version,ordinal)
+);
+CREATE TABLE IF NOT EXISTS dm_history (
+ owner text NOT NULL REFERENCES dm_users(id) ON DELETE CASCADE,
+ id text NOT NULL, title text NOT NULL, payload text NOT NULL, created_at double precision NOT NULL,
+ PRIMARY KEY(owner,id)
+);
+CREATE INDEX IF NOT EXISTS dm_history_owner ON dm_history(owner,created_at DESC);
+"""
+class Database:
+    def __init__(self, dsn, *, allow_local=False):
+        parsed=urlsplit(dsn)
+        if parsed.scheme not in ('postgres','postgresql') or not parsed.hostname:
+            raise ValueError("Configure a PostgreSQL URI")
+        if not allow_local and parse_qs(parsed.query).get("sslmode",[""])[0] not in ("require","verify-ca","verify-full"):
+            raise ValueError("Hosted database requires TLS sslmode")
+        # Force verification for hosted TCP, existing local DSNs only for explicit tests.
+        kwargs={"row_factory":dict_row,"connect_timeout":8,"prepare_threshold":None}
+        if not allow_local: kwargs.update(sslmode="verify-full",sslrootcert=certifi.where())
+        self.pool=ConnectionPool(dsn,kwargs=kwargs,min_size=0,max_size=3,timeout=12,open=False)
+    def start(self):
+        self.pool.open()
+        try:
+            with self.pool.connection() as c:
+                c.execute("SELECT pg_advisory_xact_lock(881702)")
+                for statement in SCHEMA.split(";"):
+                    if statement.strip(): c.execute(statement)
+        except Exception:
+            self.pool.close()
+            raise
+    def close(self): self.pool.close()
+
+class HostedAccounts:
+    def __init__(self, db): self.db=db
+    def signup(self,email,password):
+        email=Accounts.email(email)
+        if not 12<=len(password)<=128: raise AccountError("Use a password of 12–128 characters")
+        salt=secrets.token_bytes(16)
+        digest=Accounts.password_hash(password,salt)
+        owner=str(uuid.uuid4())
+        try:
+            with self.db.pool.connection() as c:
+                c.execute("SELECT pg_advisory_xact_lock(881703)")
+                if c.execute("SELECT count(*) AS n FROM dm_users").fetchone()["n"]>=MAX_ACCOUNTS: raise AccountError("Account capacity reached")
+                c.execute("INSERT INTO dm_users VALUES(%s,%s,%s,%s)",(owner,email,salt,digest))
+        except psycopg.errors.UniqueViolation: raise AccountError("Unable to create account; try signing in") from None
+        return owner
+    def login(self,email,password):
+        email=Accounts.email(email)
+        if not 1<=len(password)<=128: raise AccountError("Invalid credentials")
+        with self.db.pool.connection() as c:
+            row=c.execute("SELECT id,salt,password_hash FROM dm_users WHERE email=%s",(email,)).fetchone()
+        digest=Accounts.password_hash(password,bytes(row["salt"]) if row else b"\0"*16)
+        if not row or not hmac.compare_digest(digest,bytes(row["password_hash"])): raise AccountError("Invalid credentials")
+        t=secrets.token_urlsafe(32); now=time.time()
+        with self.db.pool.connection() as c:
+            c.execute("SELECT id FROM dm_users WHERE id=%s FOR UPDATE",(row["id"],))
+            c.execute("DELETE FROM dm_sessions WHERE expires<=%s",(now,))
+            c.execute("DELETE FROM dm_sessions WHERE user_id=%s AND digest NOT IN (SELECT digest FROM dm_sessions WHERE user_id=%s ORDER BY expires DESC LIMIT 4)",(row["id"],row["id"]))
+            c.execute("INSERT INTO dm_sessions VALUES(%s,%s,%s)",(Accounts.digest(t),row["id"],now+SESSION_SECONDS))
+        return t
+    def verify(self,t):
+        with self.db.pool.connection() as c:
+            r=c.execute("SELECT user_id FROM dm_sessions WHERE digest=%s AND expires>%s",(Accounts.digest(t),time.time())).fetchone()
+        if not r: raise AccountError("Invalid or expired session")
+        return r["user_id"]
+    def logout(self,t):
+        with self.db.pool.connection() as c:
+            c.execute("DELETE FROM dm_sessions WHERE digest=%s",(Accounts.digest(t),))
+    def profile(self,owner):
+        with self.db.pool.connection() as c:
+            r=c.execute("SELECT email FROM dm_users WHERE id=%s",(owner,)).fetchone()
+        if not r: raise AccountError("Invalid account")
+        return r
+
+class HostedStore:
+    def __init__(self,db,owner):
+        self.db=db; self.owner=str(uuid.UUID(owner)); self.limits=Limits(upload_bytes=3*1024*1024,max_documents=12,max_total_chunks=1200)
+    def _metadata(self,r):
+        if r is None: raise IngestionError("not_found","Document not found")
+        r=dict(r);r["warnings"]=json.loads(r["warnings"]);return r
+    def _select(self):
+        return """SELECT d.id,d.name,d.mime,d.sha256,d.byte_size,d.status,d.version,d.updated_at,d.error_code,d.warnings,
+        d.tokenizer_revision,d.chunk_tokens,d.overlap_tokens,
+        (SELECT count(*) FROM dm_chunks c WHERE c.owner=d.owner AND c.document_id=d.id AND c.version=d.version) AS chunk_count
+        FROM dm_documents d WHERE d.owner=%s"""
+    def list(self):
+        with self.db.pool.connection() as c:
+            return [self._metadata(r) for r in c.execute(self._select()+" ORDER BY d.updated_at DESC",(self.owner,))]
+    def get(self,doc):
+        with self.db.pool.connection() as c:
+            return self._metadata(c.execute(self._select()+" AND d.id=%s",(self.owner,doc)).fetchone())
+    def chunks(self,doc):
+        with self.db.pool.connection() as c:
+            r=c.execute("SELECT status,version FROM dm_documents WHERE owner=%s AND id=%s",(self.owner,doc)).fetchone()
+            if not r: raise IngestionError("not_found","Document not found")
+            if r["status"]!="ready": raise IngestionError("not_ready","Document is not ready")
+            out=[]
+            for row in c.execute("SELECT * FROM dm_chunks WHERE owner=%s AND document_id=%s AND version=%s ORDER BY ordinal",(self.owner,doc,r["version"])):
+                row.pop("owner");row["section_path"]=json.loads(row["section_path"]);out.append(row)
+            return out
+    def original(self,doc):
+        with self.db.pool.connection() as c:
+            r=c.execute("SELECT name,original FROM dm_documents WHERE owner=%s AND id=%s",(self.owner,doc)).fetchone()
+        if not r: raise IngestionError("not_found","Document not found")
+        return r["name"],bytes(r["original"])
+    def add(self,name,data):
+        name=Path(name.replace("\\","/")).name
+        if not name or len(name)>255 or any(ord(x)<32 for x in name): raise IngestionError("invalid_filename","Invalid document name")
+        ext=Path(name).suffix.lower();validate_bytes(ext,data,self.limits)
+        digest=hashlib.sha256(data).hexdigest();doc=str(uuid.uuid4());token=str(uuid.uuid4())
+        with self.db.pool.connection() as c:
+            c.execute("SELECT pg_advisory_xact_lock(881704)")
+            if c.execute("SELECT id FROM dm_documents WHERE owner=%s AND sha256=%s",(self.owner,digest)).fetchone(): raise IngestionError("duplicate_document","Identical file already exists")
+            r=c.execute("SELECT count(*) AS n,coalesce(sum(byte_size),0) AS size FROM dm_documents WHERE owner=%s",(self.owner,)).fetchone()
+            total=c.execute("SELECT coalesce(sum(byte_size),0) AS size FROM dm_documents").fetchone()["size"]
+            if r["n"]>=self.limits.max_documents or r["size"]+len(data)>MAX_USER_BYTES or total+len(data)>MAX_TOTAL_BYTES: raise IngestionError("document_quota","Workspace storage quota reached")
+            c.execute("""INSERT INTO dm_documents(owner,id,name,mime,ext,sha256,original,byte_size,status,version,updated_at,job_token)
+            VALUES(%s,%s,%s,%s,%s,%s,%s,%s,'processing',1,%s,%s)""",(self.owner,doc,name,SUPPORTED[ext],ext,digest,data,len(data),time.time(),token))
+        return self._process(doc,token,1,ext,data)
+    def _process(self,doc,token,version,ext,data):
+        try:
+            blocks,warnings=_parse(ext,data,self.limits)
+            chunks=chunk_blocks(blocks,self.limits)
+            with self.db.pool.connection() as c:
+                c.execute("SELECT id FROM dm_users WHERE id=%s FOR UPDATE",(self.owner,))
+                r=c.execute("SELECT job_token FROM dm_documents WHERE owner=%s AND id=%s FOR UPDATE",(self.owner,doc)).fetchone()
+                if not r or r["job_token"]!=token: raise IngestionError("stale_job","Processing job superseded")
+                n=c.execute("SELECT count(*) AS n FROM dm_chunks WHERE owner=%s AND document_id<>%s",(self.owner,doc)).fetchone()["n"]
+                if n+len(chunks)>self.limits.max_total_chunks: raise IngestionError("chunk_quota","Workspace passage quota reached")
+                c.execute("DELETE FROM dm_chunks WHERE owner=%s AND document_id=%s",(self.owner,doc))
+                with c.cursor() as cur:
+                    cur.executemany("INSERT INTO dm_chunks VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",[
+                        (self.owner,str(uuid.uuid4()),doc,version,ch.ordinal,ch.block_index,ch.text,ch.page_start,ch.page_end,json.dumps(ch.section_path),ch.char_start,ch.char_end,ch.token_count,ch.text_sha256) for ch in chunks])
+                c.execute("""UPDATE dm_documents SET status='ready',error_code=NULL,warnings=%s,updated_at=%s,
+                tokenizer_revision=%s,chunk_tokens=%s,overlap_tokens=%s WHERE owner=%s AND id=%s AND job_token=%s""",
+                (json.dumps(warnings),time.time(),TOKENIZER_REVISION,self.limits.chunk_tokens,self.limits.overlap_tokens,self.owner,doc,token))
+        except IngestionError as exc:
+            with self.db.pool.connection() as c:
+                if c.execute("UPDATE dm_documents SET status='failed',error_code=%s,updated_at=%s WHERE owner=%s AND id=%s AND job_token=%s",(exc.code,time.time(),self.owner,doc,token)).rowcount:
+                    c.execute("DELETE FROM dm_chunks WHERE owner=%s AND document_id=%s",(self.owner,doc))
+        return self.get(doc)
+    def _available(self,r):
+        if not r: raise IngestionError("not_found","Document not found")
+        if r["status"]=="processing" and time.time()-r["updated_at"]<LEASE_S: raise IngestionError("processing","Document is being processed")
+    def reprocess(self,doc):
+        token=str(uuid.uuid4())
+        with self.db.pool.connection() as c:
+            r=c.execute("SELECT * FROM dm_documents WHERE owner=%s AND id=%s FOR UPDATE",(self.owner,doc)).fetchone();self._available(r)
+            c.execute("DELETE FROM dm_chunks WHERE owner=%s AND document_id=%s",(self.owner,doc))
+            c.execute("DELETE FROM dm_history WHERE owner=%s",(self.owner,))
+            c.execute("UPDATE dm_documents SET status='processing',version=version+1,updated_at=%s,job_token=%s,error_code=NULL,warnings='[]' WHERE owner=%s AND id=%s",(time.time(),token,self.owner,doc))
+        return self._process(doc,token,r["version"]+1,r["ext"],bytes(r["original"]))
+    def delete(self,doc):
+        with self.db.pool.connection() as c:
+            r=c.execute("SELECT status,updated_at FROM dm_documents WHERE owner=%s AND id=%s FOR UPDATE",(self.owner,doc)).fetchone();self._available(r)
+            c.execute("DELETE FROM dm_documents WHERE owner=%s AND id=%s",(self.owner,doc))
+            c.execute("DELETE FROM dm_history WHERE owner=%s",(self.owner,))
+    def snapshot(self,f):
+        sql="""SELECT c.id AS chunk_id,c.document_id,c.version,c.ordinal,c.block_index,c.char_start,c.char_end,
+        c.text,c.page_start,c.page_end,c.section_path,d.name,d.mime,NULL AS vector FROM dm_chunks c JOIN dm_documents d
+        ON d.owner=c.owner AND d.id=c.document_id WHERE c.owner=%s AND d.status='ready' AND d.version=c.version"""
+        args=[self.owner]
+        if f.document_ids: sql+=" AND d.id=ANY(%s)";args.append(list(f.document_ids))
+        if f.mime: sql+=" AND d.mime=%s";args.append(f.mime)
+        if f.page is not None:sql+=" AND c.page_start<=%s AND c.page_end>=%s";args.extend([f.page,f.page])
+        with self.db.pool.connection() as c:
+            out=[]
+            for r in c.execute(sql+" ORDER BY c.document_id,c.ordinal",args):
+                r["section_path"]=json.loads(r["section_path"])
+                if not f.section or any(f.section.casefold() in x.casefold() for x in r["section_path"]):out.append(r)
+            return out
+    def history(self,limit=40):
+        with self.db.pool.connection() as c:
+            return [{**json.loads(r["payload"]),"id":r["id"],"title":r["title"]} for r in c.execute("SELECT id,title,payload FROM dm_history WHERE owner=%s ORDER BY created_at DESC LIMIT %s",(self.owner,limit))]
+    def save_history(self,entry):
+        key=str(uuid.uuid4());title=entry["question"][:100]
+        with self.db.pool.connection() as c:
+            c.execute("SELECT id FROM dm_users WHERE id=%s FOR UPDATE",(self.owner,))
+            c.execute("INSERT INTO dm_history VALUES(%s,%s,%s,%s,%s)",(self.owner,key,title,json.dumps(entry),time.time()))
+            c.execute("DELETE FROM dm_history WHERE owner=%s AND id NOT IN (SELECT id FROM dm_history WHERE owner=%s ORDER BY created_at DESC LIMIT 40)",(self.owner,self.owner))
+        return {**entry,"id":key,"title":title}
+    def clear(self):
+        with self.db.pool.connection() as c:c.execute("DELETE FROM dm_history WHERE owner=%s",(self.owner,))
+    def change_history(self,key,title=None):
+        with self.db.pool.connection() as c:
+            r=c.execute("DELETE FROM dm_history WHERE owner=%s AND id=%s",(self.owner,key)) if title is None else c.execute("UPDATE dm_history SET title=%s WHERE owner=%s AND id=%s",(title,self.owner,key))
+            if not r.rowcount: raise IngestionError("not_found","Conversation not found")

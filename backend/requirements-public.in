@@ -5,3 +5,4 @@ pypdf==7.4.2
 defusedxml==0.7.1
 tokenizers==0.22.2
 numpy==2.4.6
+psycopg[binary,pool]==3.2.13

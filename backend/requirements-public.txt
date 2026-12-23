@@ -77,3 +77,6 @@ typing-inspection==0.4.5
     #   pydantic
 uvicorn==0.52.1
     # via -r requirements-public.in
+psycopg==3.2.13
+psycopg-binary==3.2.13
+psycopg-pool==3.3.4

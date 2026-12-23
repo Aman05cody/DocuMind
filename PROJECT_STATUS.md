@@ -58,3 +58,9 @@ Local development workspace implemented. Next.js 16.5.3 / React / TypeScript / T
 - Fresh held-out benchmark: 12 documents / 36 passages, 20 answerable + 8 unanswerable; Recall@5 .775, Precision@5 .170, MRR .750, source validation 75/75. Cached median .256 ms vs rebuild 5.904 ms; p95 ASGI 1079.160 ms under this run's environment. Raw results evals/phase9_workspace.json. No LLM accuracy claim.
 
 - Live Render deployment dep-dcllv7e1egvs73cf6d90, source commit e7e7ab19bd0682e26aedf9d9fcdb6ff1e1c727b6. After initial 502, backend health and Vercel config, documents and ask returned HTTP 200; private documents HTTP 403. Desktop browser showed 12 docs/36 chunks and the exact S1 greenhouse irrigation excerpt. One natural-language preset had no result; no LLM answer. Hosted frontend commit and mobile browser flow not independently verified.
+
+## v1.0 release candidate
+- Implemented dedicated PostgreSQL adapter, fail-closed hosted mode, private session proxy, secure cookie, landing/signup/login, document grid, multi-document retrieval, theme and history entry actions.
+- Verified 61 existing tests, 31 separate tests (one PostgreSQL integration skipped), production frontend build and actual local Chromium flow.
+- Neon project supplied; CLI installed but not signed in. Connector connected but tool actions unavailable in this session at report time. No database link, migration, hosted signup, Groq or current neural verification claimed.
+- See docs/phase10_rc.md. Production private acceptance gate remains pending.

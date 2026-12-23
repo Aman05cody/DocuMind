@@ -42,6 +42,7 @@ def _parse(ext, data, limits):
             [sys.executable, "-m", "app.ingestion.worker", ext, json.dumps(asdict(limits))],
             input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             cwd=Path(__file__).resolve().parents[2], timeout=limits.timeout_s,
+            env={k:os.environ[k] for k in ("PATH","SystemRoot","WINDIR","TEMP","TMP","TMPDIR","LANG","LC_ALL") if k in os.environ},
             check=False,
         )
     except subprocess.TimeoutExpired as exc:
