@@ -10,6 +10,7 @@ from urllib.parse import urlsplit,parse_qs
 
 import psycopg
 import certifi
+import numpy as np
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
@@ -59,8 +60,17 @@ CREATE TABLE IF NOT EXISTS dm_history (
 );
 CREATE INDEX IF NOT EXISTS dm_history_owner ON dm_history(owner,created_at DESC);
 """
+VECTOR_SCHEMA="""
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE TABLE IF NOT EXISTS dm_embeddings (
+ owner text NOT NULL, chunk_id text NOT NULL, model_key text NOT NULL,
+ embedding vector(384) NOT NULL, PRIMARY KEY(owner,chunk_id,model_key),
+ FOREIGN KEY(owner,chunk_id) REFERENCES dm_chunks(owner,id) ON DELETE CASCADE
+);
+"""
 class Database:
-    def __init__(self, dsn, *, allow_local=False):
+    def __init__(self, dsn, *, allow_local=False, embedder=None):
+        self.embedder=embedder
         parsed=urlsplit(dsn)
         if parsed.scheme not in ('postgres','postgresql') or not parsed.hostname:
             raise ValueError("Configure a PostgreSQL URI")
@@ -75,7 +85,7 @@ class Database:
         try:
             with self.pool.connection() as c:
                 c.execute("SELECT pg_advisory_xact_lock(881702)")
-                for statement in SCHEMA.split(";"):
+                for statement in (SCHEMA+(VECTOR_SCHEMA if self.embedder is not None else "")).split(";"):
                     if statement.strip(): c.execute(statement)
         except Exception:
             self.pool.close()
@@ -174,6 +184,15 @@ class HostedStore:
         try:
             blocks,warnings=_parse(ext,data,self.limits)
             chunks=chunk_blocks(blocks,self.limits)
+            ids=[str(uuid.uuid4()) for _ in chunks]
+            vectors=None
+            if self.db.embedder is not None:
+                try:
+                    vectors=self.db.embedder.encode([ch.text for ch in chunks])
+                    if vectors.shape!=(len(chunks),384) or not np.isfinite(vectors).all() or not np.allclose(np.linalg.norm(vectors,axis=1),1,atol=1e-4):
+                        raise ValueError("Invalid model output")
+                except Exception:
+                    raise IngestionError("embedding_failed","Neural embedding generation failed; reprocess later") from None
             with self.db.pool.connection() as c:
                 c.execute("SELECT id FROM dm_users WHERE id=%s FOR UPDATE",(self.owner,))
                 r=c.execute("SELECT job_token FROM dm_documents WHERE owner=%s AND id=%s FOR UPDATE",(self.owner,doc)).fetchone()
@@ -183,7 +202,10 @@ class HostedStore:
                 c.execute("DELETE FROM dm_chunks WHERE owner=%s AND document_id=%s",(self.owner,doc))
                 with c.cursor() as cur:
                     cur.executemany("INSERT INTO dm_chunks VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",[
-                        (self.owner,str(uuid.uuid4()),doc,version,ch.ordinal,ch.block_index,ch.text,ch.page_start,ch.page_end,json.dumps(ch.section_path),ch.char_start,ch.char_end,ch.token_count,ch.text_sha256) for ch in chunks])
+                        (self.owner,cid,doc,version,ch.ordinal,ch.block_index,ch.text,ch.page_start,ch.page_end,json.dumps(ch.section_path),ch.char_start,ch.char_end,ch.token_count,ch.text_sha256) for cid,ch in zip(ids,chunks)])
+                    if vectors is not None:
+                        cur.executemany("INSERT INTO dm_embeddings(owner,chunk_id,model_key,embedding) VALUES(%s,%s,%s,%s::vector)",[
+                            (self.owner,cid,self.db.embedder.model_key,json.dumps(v.tolist())) for cid,v in zip(ids,vectors)])
                 c.execute("""UPDATE dm_documents SET status='ready',error_code=NULL,warnings=%s,updated_at=%s,
                 tokenizer_revision=%s,chunk_tokens=%s,overlap_tokens=%s WHERE owner=%s AND id=%s AND job_token=%s""",
                 (json.dumps(warnings),time.time(),TOKENIZER_REVISION,self.limits.chunk_tokens,self.limits.overlap_tokens,self.owner,doc,token))
@@ -210,9 +232,14 @@ class HostedStore:
             c.execute("DELETE FROM dm_history WHERE owner=%s",(self.owner,))
     def snapshot(self,f):
         sql="""SELECT c.id AS chunk_id,c.document_id,c.version,c.ordinal,c.block_index,c.char_start,c.char_end,
-        c.text,c.page_start,c.page_end,c.section_path,d.name,d.mime,NULL AS vector FROM dm_chunks c JOIN dm_documents d
-        ON d.owner=c.owner AND d.id=c.document_id WHERE c.owner=%s AND d.status='ready' AND d.version=c.version"""
-        args=[self.owner]
+        c.text,c.page_start,c.page_end,c.section_path,d.name,d.mime,{vector} FROM dm_chunks c JOIN dm_documents d
+        ON d.owner=c.owner AND d.id=c.document_id {join} WHERE c.owner=%s AND d.status='ready' AND d.version=c.version"""
+        if self.db.embedder is not None:
+            sql=sql.format(vector="e.embedding::text AS vector",join="LEFT JOIN dm_embeddings e ON e.owner=c.owner AND e.chunk_id=c.id AND e.model_key=%s")
+            args=[self.db.embedder.model_key,self.owner]
+        else:
+            sql=sql.format(vector="NULL AS vector",join="")
+            args=[self.owner]
         if f.document_ids: sql+=" AND d.id=ANY(%s)";args.append(list(f.document_ids))
         if f.mime: sql+=" AND d.mime=%s";args.append(f.mime)
         if f.page is not None:sql+=" AND c.page_start<=%s AND c.page_end>=%s";args.extend([f.page,f.page])
@@ -220,6 +247,7 @@ class HostedStore:
             out=[]
             for r in c.execute(sql+" ORDER BY c.document_id,c.ordinal",args):
                 r["section_path"]=json.loads(r["section_path"])
+                if r["vector"] is not None: r["vector"]=np.asarray(json.loads(r["vector"]),dtype="<f4").tobytes()
                 if not f.section or any(f.section.casefold() in x.casefold() for x in r["section_path"]):out.append(r)
             return out
     def history(self,limit=40):

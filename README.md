@@ -1,32 +1,25 @@
 # DocuMind
 AI-powered document intelligence and knowledge retrieval platform.
 
-**Previous verified production release 0.9.0 — local multi-account document workspace and gated read-only hosted demo.** Next.js UI and authenticated FastAPI workspace endpoints. Keyword retrieval-only mode is active; hosted Supabase persistence and live Groq are not verified.
+**v1.0 RC.2 — private account production release candidate.** The existing Vercel frontend and Render API use Neon PostgreSQL for accounts, sessions, documents, passages and history. Public sample access is removed from the production entry point and UI. Release verification remains in progress.
 
-## v1.0 RC — new landing, authentication and storage adapter
-
-[Release candidate architecture, security, setup and test evidence](docs/phase10_rc.md). Local browser verified signup, upload, retrieval, citations, logout/login and persistent session reload. Hosted private mode is configured on the authorized Neon database and live API readiness is verified. Real hosted signup/upload/isolation/restart integration tests remain pending; generation is retrieval-only until Groq is configured.
-
-## Release
-
-[Phase 8 continuation and verified scope](docs/phase9_completion.md). Public frontend: https://frontend-gilt-eight-34.vercel.app/ (verified live read-only keyword demo). API: https://documind-api-cyx4.onrender.com/health. Local account mode is opt-in via DOCUMIND_AUTH_MODE=accounts; use loopback only. Optional provider calls require server enablement, key and per-question consent. Existing Phase 6 local screenshots in release archive are historical. Latest public desktop browser verified real indexed documents and source inspector.
-
-[Release runbook](docs/release.md) includes the public-only entry point and deployment verification checklist. Hosted private storage and live generation are not claimed.
+- Frontend: https://frontend-gilt-eight-34.vercel.app/
+- API: https://documind-api-cyx4.onrender.com/health
+- [Current production correction and acceptance runbook](docs/production_correction.md)
+- [Historical v1.0 RC architecture and test evidence](docs/phase10_rc.md)
 
 ## Phase 7 — measured evaluation
 
-Read [verified results and résumé bullet options](docs/phase7_results.md), [security audit](docs/phase7_audit.md), and [raw evaluation evidence](evals/phase7_workspace.json). The public demo uses an immutable keyword index; private data is uncached. No live LLM accuracy or production performance claims.
+Read [verified results and résumé bullet options](docs/phase7_results.md), [security audit](docs/phase7_audit.md), and [raw evaluation evidence](evals/phase7_workspace.json). Historical synthetic evaluation fixtures remain in the repository, separate from production. Private data is uncached. No live LLM accuracy or production performance claims.
 
 ## Launch the real workspace
 
-For multi-account signup/login (loopback-only), follow [the v0.9 runbook](docs/phase9_completion.md). The token mode below remains supported.
+For local multi-account signup/login (loopback-only), follow the steps below.
 
 Use two PowerShell terminals. In terminal 1 (from the backend directory, after creating the Python environment and installing requirements below):
 
 ```powershell
-$env:DOCUMIND_AUTH_MODE="local"
-$env:DOCUMIND_LOCAL_TOKEN=$(python -c "import secrets; print(secrets.token_urlsafe(32))")
-Write-Host $env:DOCUMIND_LOCAL_TOKEN
+$env:DOCUMIND_AUTH_MODE="accounts"
 python -m uvicorn app.workspace_api:app --host 127.0.0.1 --port 8000
 ```
 
@@ -38,7 +31,7 @@ npm ci
 npm run dev -- --hostname 127.0.0.1
 ```
 
-Open http://localhost:3000. Demo is available without credentials; use the token printed in terminal 1 to enter the private workspace. Keep the token private. No cloud resource or API key is needed for local retrieval. Do not bind either server to a public interface. The API enforces private auth, with separate sample and private stores, document quotas and process-local request limiting.
+Open http://localhost:3000 and create a local development account. No cloud resource or API key is needed for local retrieval. Do not bind either server to a public interface. The API enforces private auth, with separate sample and private stores, document quotas and process-local request limiting.
 
 Optional Supabase development auth: set backend DOCUMIND_AUTH_MODE=supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY; set matching NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in frontend .env.local before building. Sign in using an existing user in a dedicated DocuMind project. The backend checks tokens using the configured Auth endpoint, derives user UUID and uses separate local storage. Hosted Storage/database, signup, and durable session management are deferred. Do not use an unrelated Supabase project.
 

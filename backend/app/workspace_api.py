@@ -41,10 +41,11 @@ class Question(BaseModel):
     document_ids: list[str] = Field(default_factory=list, max_length=20)
     top_k: int = Field(default=5, ge=1, le=10)
     mode: str = Field(default="qa", pattern="^(qa|summary|search)$")
+    strategy: str = Field(default="keyword", pattern="^(keyword|dense|hybrid)$")
     follow_up: bool = False
     allow_provider: bool = False
 
-def create_app(root=None, verify=None, demo_limit=30, public_only=False, provider_override=None, hosted_db=None):
+def create_app(root=None, verify=None, demo_limit=30, public_only=False, provider_override=None, hosted_db=None, production=False):
     demo_engine = None
     hosted_ready = False
     @asynccontextmanager
@@ -55,9 +56,11 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
                 await run_in_threadpool(hosted_db.start)
                 hosted_ready=True
             except Exception:
-                # Keep public sample available, never fallback private data to disk.
+                # A failed production startup must not silently switch to a sample.
                 hosted_ready=False
-        if public_only or hosted_db is not None: await run_in_threadpool(store,"demo")
+                if production: raise RuntimeError("Hosted PostgreSQL startup failed") from None
+        if production and hosted_db is None: raise RuntimeError("Hosted PostgreSQL configuration is required")
+        if not production and (public_only or hosted_db is not None): await run_in_threadpool(store,"demo")
         try: yield
         finally:
             if demo_engine is not None:
@@ -66,7 +69,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
             if hosted_db is not None and hosted_ready:
                 hosted_db.close()
                 hosted_ready=False
-    app = FastAPI(title="DocuMind Workspace", version="1.0.0-rc.1", docs_url=None, redoc_url=None,lifespan=lifespan)
+    app = FastAPI(title="DocuMind Workspace", version="1.0.0-rc.2", docs_url=None, redoc_url=None,lifespan=lifespan)
     root = Path(root or os.getenv("DOCUMIND_DATA", str(BASE / "backend/data/workspace")))
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     lock = threading.RLock()
@@ -82,6 +85,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
         import psycopg
         from psycopg_pool import PoolTimeout
         accounts=HostedAccounts(hosted_db)
+    embedder=getattr(hosted_db,"embedder",None)
     def private_enabled():
         return not public_only and (hosted_db is None or hosted_ready)
     provider = None
@@ -91,6 +95,8 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
 
     @app.middleware("http")
     async def no_cache(request, call_next):
+        if production and request.url.path.startswith("/api/demo/"):
+            return JSONResponse({"detail":"Unknown workspace"},status_code=404,headers={"Cache-Control":"no-store"})
         if (public_only or hosted_db is not None) and request.url.path.startswith("/api/demo/") and request.method=="GET":
             try: await run_in_threadpool(rate,request,"demo-read",180)
             except HTTPException as exc:
@@ -115,11 +121,12 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
 
     def principal(request, scope):
         if scope == "demo":
+            if production: raise HTTPException(404,"Unknown workspace")
             return "demo"
         if scope != "private":
             raise HTTPException(404, "Unknown workspace")
         if not private_enabled() or auth_mode=="disabled":
-            raise HTTPException(403,"Private workspaces are disabled in this public demo")
+            raise HTTPException(403,"Private storage or authentication is unavailable")
         credential = request.headers.get("authorization", "")
         if not credential.startswith("Bearer ") or len(credential)>8192:
             raise HTTPException(401, "Sign in to access private documents")
@@ -246,7 +253,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
 
     @app.get("/api/config")
     def config():
-        return {"auth_mode":auth_mode if private_enabled() else "disabled","private_configured":bool(private_enabled() and (verify or accounts is not None or (auth_mode=="local" and len(token)>=24) or (auth_mode=="supabase" and url and key))), "strategy":"keyword","generation":"opt_in_groq" if provider else "retrieval_only","storage":"postgresql" if hosted_ready else "read-only sample" if public_only or hosted_db is not None else "local development"}
+        return {"auth_mode":auth_mode if private_enabled() else "disabled","private_configured":bool(private_enabled() and (verify or accounts is not None or (auth_mode=="local" and len(token)>=24) or (auth_mode=="supabase" and url and key))), "strategy":"hybrid" if embedder is not None and hosted_ready else "keyword","strategies":["keyword","dense","hybrid"] if embedder is not None and hosted_ready else ["keyword"],"generation":"opt_in_groq" if provider else "retrieval_only","storage":"postgresql" if hosted_ready else "unavailable" if production else "read-only sample" if public_only or hosted_db is not None else "local development","sample_enabled":not production}
 
     @app.get("/api/{scope}/documents")
     def documents(scope:str, request:Request):
@@ -325,12 +332,17 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
             if owner=="demo":
                 if demo_engine is None: demo_engine=FrozenDemoSearch(VectorStore(ds,LexicalOnly()))
                 engine=demo_engine
-            else: engine=SearchEngine(SimpleNamespace(docs=ds,embedder=LexicalOnly()) if hosted_db is not None else VectorStore(ds,LexicalOnly()))
+            else: engine=SearchEngine(SimpleNamespace(docs=ds,embedder=embedder or LexicalOnly()) if hosted_db is not None else VectorStore(ds,LexicalOnly()))
             try:
                 for doc in query.document_ids: ds.get(doc)
                 f=Filters(tuple(query.document_ids))
+                strategy=query.strategy
+                if strategy!="keyword":
+                    if owner=="demo" or embedder is None: raise HTTPException(503,"Neural retrieval is not configured")
+                    if any(row["vector"] is None for row in engine._snapshot(f)):
+                        raise HTTPException(409,"Reprocess unindexed documents before neural retrieval")
                 if query.mode=="search":
-                    result={"status":"retrieval_only","sources":engine.search(query.question,strategy="keyword",top_k=query.top_k,filters=f),"notice":"Ranked keyword matches; no LLM answer generated."}
+                    result={"status":"retrieval_only","sources":engine.search(query.question,strategy=strategy,top_k=query.top_k,filters=f),"notice":f"Ranked {strategy} matches; no LLM answer generated."}
                     for i,s in enumerate(result["sources"]): s["source_id"]=f"S{i+1}"
                 else:
                     history=[]
@@ -347,7 +359,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
                     chosen=provider if owner!="demo" and query.allow_provider else None
                     if chosen: rate(None,"provider-global",6)
                     result=answer(engine,query.question,filters=f,mode=query.mode,top_k=query.top_k,
-                                  provider=chosen,history=history)
+                                  provider=chosen,history=history,strategy=strategy)
             except ValueError as exc: raise HTTPException(400,str(exc))
             entry={"question":query.question,"result":result,"mode":query.mode,"document_ids":query.document_ids,"time":time.time()}
             if owner!="demo":

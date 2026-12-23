@@ -64,3 +64,7 @@ Local development workspace implemented. Next.js 16.5.3 / React / TypeScript / T
 - Verified 61 existing tests, 31 separate tests (one PostgreSQL integration skipped), production frontend build and actual local Chromium flow.
 - Neon free project raspy-mud-21584646 linked via the authenticated Neon connector. Five schema tables and two indexes created additively in its initially empty production database. Pooled TLS connection configured as a Render secret; deployment dep-dclqeutbedkc738fi7a0 live. Public /api/config verified private_configured=true, auth_mode=accounts, storage=postgresql, strategy=keyword, generation=retrieval_only. Vercel new landing and enabled signup screen verified. Hosted signup/upload/isolation/restart tests, actual Groq and neural retrieval remain unverified. CLI init not executed because CLI authentication was unavailable.
 - See docs/phase10_rc.md. Production private acceptance gate remains pending.
+
+## v1.0 RC.2 — production-only correction
+- Production API and UI disable sample access; authentication readiness retries, private-only session gate, explicit logout redirect. Existing private accounts and files are not migrated or deleted. See docs/production_correction.md.
+- Neon pgvector extension and owner-scoped vector schema prepared; optional neural indexing/retrieval code requires separately verified offline runtime and weights. No live neural claim.

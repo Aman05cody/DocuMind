@@ -61,3 +61,25 @@ def test_real_postgres_roundtrip_and_isolation(tmp_path):
             with cleanup.pool.connection() as conn:
                 conn.execute("DELETE FROM dm_users WHERE email=ANY(%s)",(emails,))
         finally:cleanup.close()
+
+
+def test_production_has_no_sample(tmp_path):
+    class DatabaseReady:
+        embedder=None
+        def start(self): pass
+        def close(self): pass
+    with TestClient(create_app(tmp_path,hosted_db=DatabaseReady(),production=True)) as c:
+        assert c.get("/api/config").json()["private_configured"] is True
+        assert c.get("/api/config").json()["sample_enabled"] is False
+        assert c.get("/api/demo/documents").status_code==404
+        assert c.post("/api/demo/ask",json={"question":"test"}).status_code==404
+        assert c.get("/api/private/documents").status_code==401
+        assert not (tmp_path/"demo-v1.sqlite").exists()
+
+
+def test_production_db_failure_is_not_sample(tmp_path):
+    class Failed:
+        def start(self): raise RuntimeError("simulated storage outage")
+    with pytest.raises(RuntimeError,match="Hosted PostgreSQL startup failed"):
+        with TestClient(create_app(tmp_path,hosted_db=Failed(),production=True)):
+            pass

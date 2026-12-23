@@ -3,7 +3,7 @@ export const runtime="nodejs";
 const SESSION="documind_session";
 async function forward(req:NextRequest,{params}:{params:Promise<{path:string[]}>}){
  const {path}=await params,route=path.join("/");
- if(!/^(config|evaluation|auth\/(signup|login|logout|session)|(demo|private)\/(history(\/[a-f0-9-]{36})?|ask|documents(\/[a-f0-9-]{36}(\/(reprocess|download))?)?))$/.test(route))return Response.json({detail:"Unknown route"},{status:404});
+ if(!/^(config|evaluation|auth\/(signup|login|logout|session)|private\/(history(\/[a-f0-9-]{36})?|ask|documents(\/[a-f0-9-]{36}(\/(reprocess|download))?)?))$/.test(route))return Response.json({detail:"Unknown route"},{status:404});
  // State changes made by browsers must be same-origin. Non-browser bearer clients are permitted without cookies.
  const session=req.cookies.get(SESSION)?.value,origin=req.headers.get("origin");
  let sameOrigin=false;
@@ -20,7 +20,7 @@ async function forward(req:NextRequest,{params}:{params:Promise<{path:string[]}>
   body=new Uint8Array(size);let offset=0;for(const p of parts){body.set(p,offset);offset+=p.length;}
  }
  try{
-  const upstream=await fetch((process.env.DOCUMIND_BACKEND_URL||"http://127.0.0.1:8000")+"/api/"+route,{method:req.method,headers,body,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(60000)});
+  const upstream=await fetch((process.env.DOCUMIND_BACKEND_URL||(process.env.VERCEL?"https://documind-api-cyx4.onrender.com":"http://127.0.0.1:8000")).replace(/\/$/,"")+"/api/"+route,{method:req.method,headers,body,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(60000)});
   if(upstream.status>=500&&!(upstream.headers.get("Content-Type")||"").includes("application/json"))return Response.json({detail:"Backend unavailable; a free instance may be starting. Try again shortly."},{status:503});
   if(route==="auth/login"&&upstream.ok){
    const data=await upstream.json();if(typeof data.token!=="string")return Response.json({detail:"Invalid login response"},{status:502});
