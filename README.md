@@ -1,9 +1,9 @@
 # DocuMind
 AI-powered document intelligence and knowledge retrieval platform.
 
-**v1.0 RC.3 — private account production release candidate.** The existing Vercel frontend and Render API use Neon PostgreSQL for accounts, sessions, documents, passages and history. Public sample access is removed from the production entry point and UI. Connection recovery validates each checked-out PostgreSQL connection and retries transient auth transactions once, safely handling a lost commit acknowledgement. Release verification remains in progress.
+**v1.0 RC.4 — public guest demo and private account frontend update.** The existing Vercel frontend and Render API use Neon PostgreSQL for accounts, sessions, documents, passages and history. The guest demo performs bounded read-only retrieval over a single fictional document in the browser; the private workspace remains authenticated. Connection recovery validates each checked-out PostgreSQL connection and retries transient auth transactions once, safely handling a lost commit acknowledgement. Release verification remains in progress.
 
-- Frontend: https://frontend-gilt-eight-34.vercel.app/
+- Frontend: https://documind-app-v2.vercel.app/
 - API: https://documind-api-cyx4.onrender.com/health
 - [Current production correction and acceptance runbook](docs/production_correction.md)
 - [Historical v1.0 RC architecture and test evidence](docs/phase10_rc.md)
@@ -105,3 +105,12 @@ Open `preview/DocuMind_Preview.html` in any browser; 3 interactive sample questi
 
 ## Repository layout
 backend/ — FastAPI and tests; frontend/ — reserved for Next.js, Tailwind, shadcn/ui; supabase/ — reserved for tested database migrations, storage and RLS; evals/ — benchmark datasets, scripts and reports.
+
+### RC.4 guest demonstration and hosted configuration
+
+- Frontend: `https://documind-app-v2.vercel.app`; backend: `https://documind-api-cyx4.onrender.com`.
+- The `/demo` route runs bounded keyword matching over one fictional Markdown-style project brief in the browser. It needs no signup, stores no user questions or uploads, makes no AI provider or database request, and labels exact cited excerpts as retrieval-only. Production backend demo endpoints remain disabled, so demo cannot access private records.
+- Hosting: Render uses `DOCUMIND_ENABLE_HOSTED`, `DOCUMIND_DATABASE_URL`, `DOCUMIND_ENABLE_GROQ`, `GROQ_API_KEY`, `PYTHON_VERSION`; Vercel uses optional `DOCUMIND_BACKEND_URL` (the verified production Render URL is the default on Vercel). Never commit real values. `DOCUMIND_ENABLE_NEURAL` is intentionally not enabled. `DOCUMIND_AUTH_MODE=accounts` selects local development authentication.
+- Run the lean local backend from `backend/`: create/activate a venv, install `requirements-public.txt`, set `DOCUMIND_AUTH_MODE=accounts`, then `python -m uvicorn app.workspace_api:app --host 127.0.0.1 --port 8000`. From `frontend/`, run `npm ci`, then `npm run dev`. Frontend tests: `node --test tests/release-rc4.test.mjs`; production build: `npm run build`.
+- Password reset email delivery, email ownership verification, support/contact address and account-deletion process are not implemented. See `/privacy` and `/terms` for the project's current data practices and owner TODOs.
+- 26 Dec 2026 production review: direct Render health first returned HTTP 502 with `x-render-routing: no-deploy`; runtime logs recorded the prior shutdown and new startup, then direct Render and canonical Vercel `/api/config` returned HTTP 200, hosted accounts + opt-in Groq. The old Vercel URL returned deployment-not-found. No paid service or keepalive added.

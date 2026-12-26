@@ -21,7 +21,7 @@ async function forward(req:NextRequest,{params}:{params:Promise<{path:string[]}>
  }
  try{
   const upstream=await fetch((process.env.DOCUMIND_BACKEND_URL||(process.env.VERCEL?"https://documind-api-cyx4.onrender.com":"http://127.0.0.1:8000")).replace(/\/$/,"")+"/api/"+route,{method:req.method,headers,body,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(60000)});
-  if(upstream.status>=500&&!(upstream.headers.get("Content-Type")||"").includes("application/json"))return Response.json({detail:"Backend unavailable; a free instance may be starting. Try again shortly."},{status:503});
+  if(upstream.status>=500&&!(upstream.headers.get("Content-Type")||"").includes("application/json"))return Response.json({detail:"The service is starting up or temporarily unavailable. Please try again shortly."},{status:503});
   if(route==="auth/login"&&upstream.ok){
    const data=await upstream.json();if(typeof data.token!=="string")return Response.json({detail:"Invalid login response"},{status:502});
    const out=NextResponse.json({authenticated:true},{headers:{"Cache-Control":"no-store"}});

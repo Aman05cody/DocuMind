@@ -65,11 +65,17 @@ def test_provider_opt_in_and_public_lock(monkeypatch,tmp_path):
     fake=Fake()
     with TestClient(create_app(tmp_path/"local",provider_override=fake)) as c:
         a=register(c,"local@example.invalid")
-        c.post("/api/private/documents",headers={**a,"x-document-name":"a.txt"},content=b"There are seven spare lanterns in storage.")
+        doc=c.post("/api/private/documents",headers={**a,"x-document-name":"a.txt"},content=b"There are seven spare lanterns in storage.").json()
+        assert doc["status"]=="ready" and doc["chunk_count"]>0
         assert c.post("/api/private/ask",headers=a,json={"question":"lanterns"}).json()["result"]["status"]=="retrieval_only"
         assert len(fake.calls)==0
         r=c.post("/api/private/ask",headers=a,json={"question":"lanterns","allow_provider":True}).json()["result"]
         assert r["status"]=="answered" and r["claims"][0]["evidence"][0]["source_id"]=="S1"
+        citation=r["claims"][0]["evidence"][0]
+        detail=c.get("/api/private/documents/"+doc["id"],headers=a).json()
+        assert r["sources"][0]["document_id"]==doc["id"]
+        assert any(chunk["id"]==citation["chunk_id"] and citation["quote"] in chunk["text"] for chunk in detail["chunks"])
+        assert c.post("/api/private/ask",headers=a,json={"question":"unrelatedxyzquery","allow_provider":True}).json()["result"]["status"]=="insufficient_evidence"
         fake.fail=True
         assert c.post("/api/private/ask",headers=a,json={"question":"lanterns","allow_provider":True}).json()["result"]["status"]=="retrieval_only"
     with TestClient(create_app(tmp_path/"public",public_only=True,provider_override=fake)) as c:

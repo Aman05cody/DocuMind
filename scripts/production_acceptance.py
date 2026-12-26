@@ -5,7 +5,7 @@ Render restart. The private state file is never committed; no tokens printed.
 import argparse, http.cookiejar, json, os, secrets, sys, urllib.error, urllib.request
 from pathlib import Path
 
-FRONT="https://frontend-gilt-eight-34.vercel.app"
+FRONT="https://documind-app-v2.vercel.app"
 BACK="https://documind-api-cyx4.onrender.com"
 DATA=b"The Aurora laboratory stores exactly seventeen violet notebooks in cabinet Kappa."
 def req(path,method="GET",data=None,token=None,expected=200,origin=None,client=None,raw=False,base=BACK,headers=None):

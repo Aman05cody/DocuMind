@@ -3,6 +3,7 @@ import Link from "next/link";
 import {useEffect,useState,useRef} from "react";
 import {BookOpen,Files,MessageSquare,Search,BarChart3,UploadCloud,FileText,ArrowUpRight,ChevronRight,ShieldCheck,LogIn,LogOut,PanelLeft,Plus,ArrowUp,Trash2,RefreshCw,X,Layers,SlidersHorizontal,CheckCircle2,Sun,Moon,Home as HomeIcon,UserCircle} from "lucide-react";
 import {Button} from "@/components/ui/button";
+import {ThemeToggle} from "@/components/theme-toggle";
 
 type Doc={id:string;name:string;mime:string;status:string;byte_size:number;chunk_count:number;version:number;error_code?:string};
 type Source={source_id:string;chunk_id:string;document_id:string;name:string;text:string;page_start?:number;section_path?:string[];score?:number};
@@ -13,7 +14,7 @@ const navigation=[["Overview",BookOpen],["Documents",Files],["Ask documents",Mes
 export default function Home(){
  const [page,setPage]=useState("Overview"),[config,setConfig]=useState<Config>(),[docs,setDocs]=useState<Doc[]>([]),[entries,setEntries]=useState<Entry[]>([]),[detail,setDetail]=useState<Detail>(),[source,setSource]=useState<Source>(),[question,setQuestion]=useState(""),[selected,setSelected]=useState<string[]>([]),[topK,setTopK]=useState(5),[mode,setMode]=useState("qa"),[strategy,setStrategy]=useState("keyword"),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[menu,setMenu]=useState(false);
  const [followUp,setFollowUp]=useState(false),[allowProvider,setAllowProvider]=useState(false),[progress,setProgress]=useState("");
- const [dark,setDark]=useState(false),[collapsed,setCollapsed]=useState(false),[cards,setCards]=useState(false),[profile,setProfile]=useState(""),[sessionChecking,setSessionChecking]=useState(true),[sessionError,setSessionError]=useState("");
+ const [collapsed,setCollapsed]=useState(false),[cards,setCards]=useState(false),[profile,setProfile]=useState(""),[sessionChecking,setSessionChecking]=useState(true),[sessionError,setSessionError]=useState("");
  const fileInput=useRef<HTMLInputElement>(null),epoch=useRef(0);
  const scope="private";
  async function api<T>(path:string,options:RequestInit={}):Promise<T>{
@@ -23,7 +24,6 @@ export default function Home(){
  }
  function reset(){epoch.current++;setDocs([]);setEntries([]);setDetail(undefined);setSource(undefined);setSelected([]);setQuestion("");setError("");setNotice("");setBusy(false);setAllowProvider(false);setFollowUp(false);setProgress("");}
  useEffect(()=>{
-  setDark(localStorage.getItem("documind-theme")==="dark");
   let cancelled=false;
   async function open(){try{
    const v=await api<{email?:string}>("auth/session");
@@ -43,12 +43,12 @@ export default function Home(){
  async function download(id:string,name:string){await perform(async()=>{const response=await fetch("/api/"+scope+"/documents/"+id+"/download",{cache:"no-store"});if(!response.ok)throw Error("Download unavailable");const url=URL.createObjectURL(await response.blob());const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});}
  const ready=docs.filter(d=>d.status==="ready").length,chunks=docs.reduce((s,d)=>s+d.chunk_count,0);
  if(sessionChecking)return <div className="auth-main">{sessionError?<div><p role="alert">{sessionError}</p><button className="landing-primary" onClick={()=>location.reload()}>Retry connection</button><Link href="/login">Sign in</Link></div>:<p role="status">Opening your private workspace…</p>}</div>;
- return <div className={"shell "+(dark?"workspace-dark ":"")+(collapsed?"sidebar-collapsed":"")}>
+ return <div className={"shell "+(collapsed?"sidebar-collapsed":"")}>
  <aside className={"sidebar "+(menu?"open":"")}><Link href="/" className="brand"><div className="logo"><Layers size={23}/></div><div>DocuMind<small>Document intelligence</small></div></Link>
  <div className="workspace"><span className="workspace-icon"><ShieldCheck size={18}/></span><div><strong>Private workspace</strong><small>{config?.storage==="postgresql"?"Personal · PostgreSQL":"Personal library"}</small></div></div>
  <div className="nav-label">WORKSPACE</div>{navigation.map(([name,Icon])=><button key={name} className={"nav "+(page===name?"active":"")} onClick={()=>go(name)}><Icon size={19}/>{name}{page===name&&<ChevronRight size={16} className="ml-auto"/>}</button>)}
  <div className="side-bottom"><Link href="/" className="nav"><HomeIcon size={18}/> Home</Link><div className="side-note"><ShieldCheck size={19}/><strong>Evidence first</strong><p>Inspect the exact excerpts behind every result.</p></div><button className="nav" onClick={signOut}><LogOut size={18}/> Sign out</button></div></aside>
- <main><header><div className="flex items-center gap-3"><button aria-label="Toggle navigation" className="mobile" onClick={()=>setMenu(!menu)}><PanelLeft/></button><span className="crumb">Workspace</span><ChevronRight size={15}/><strong>{page}</strong></div><div className="workspace-tools"><button aria-label="Collapse navigation" className="desktop-collapse" onClick={()=>setCollapsed(!collapsed)}><PanelLeft size={19}/></button><button aria-label="Toggle dark/light theme" onClick={()=>{setDark(!dark);localStorage.setItem("documind-theme",dark?"light":"dark")}}>{dark?<Sun size={19}/>:<Moon size={19}/>}</button><span className="connection"><span/>{profile||"Private workspace"}</span></div></header>
+ <main><header><div className="flex items-center gap-3"><button aria-label="Toggle navigation" className="mobile" onClick={()=>setMenu(!menu)}><PanelLeft/></button><span className="crumb">Workspace</span><ChevronRight size={15}/><strong>{page}</strong></div><div className="workspace-tools"><button aria-label="Collapse navigation" className="desktop-collapse" onClick={()=>setCollapsed(!collapsed)}><PanelLeft size={19}/></button><ThemeToggle/><span className="connection"><span/>{profile||"Private workspace"}</span></div></header>
  <div className="content">
  {error&&<div role="alert" className="alert">{error}<button aria-label="Dismiss error" onClick={()=>setError("")}><X size={17}/></button></div>}
  {progress&&<div role="status" className="notice">{progress}</div>}

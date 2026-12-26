@@ -5,7 +5,7 @@ import argparse,json,os
 from pathlib import Path
 from playwright.sync_api import sync_playwright,expect
 p=argparse.ArgumentParser();p.add_argument("--state",type=Path,required=True);a=p.parse_args()
-state=json.loads(a.state.read_text());form=state["forms"][0];base="https://frontend-gilt-eight-34.vercel.app"
+state=json.loads(a.state.read_text());form=state["forms"][0];base="https://documind-app-v2.vercel.app"
 with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH","/usr/bin/chromium"),headless=True,args=["--no-sandbox","--disable-background-networking"])
     page=browser.new_page(viewport={"width":1440,"height":950})
