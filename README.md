@@ -8,9 +8,9 @@ AI-powered document intelligence and knowledge retrieval platform.
 - [Current production correction and acceptance runbook](docs/production_correction.md)
 - [Historical v1.0 RC architecture and test evidence](docs/phase10_rc.md)
 
-## RC.5 neural candidate (not yet deployed)
+## RC.5 neural candidate — hosted canary verified
 
-Real offline NumPy MiniLM inference, verified pinned weights, owner-scoped pgvector backfill and exact cosine / RRF are implemented and locally validated. Public semantic and hybrid modes remain gated pending actual Render/Neon and authenticated browser acceptance. Read [measured results and controlled rollout](docs/rc5_offline_neural.md); keyword retrieval remains the production fallback. Weights are not in Git.
+Real offline NumPy MiniLM inference, verified pinned weights, owner-scoped pgvector backfill, exact cosine and reciprocal rank fusion (RRF) are implemented. Hosted Render/Neon canary and real desktop preview verified persistent normalized 384-dimensional vectors, semantic and hybrid retrieval, grounded Groq citations, insufficient evidence, account separation and restart persistence. All users retain keyword retrieval, and per-document semantic indexing must complete before semantic/hybrid search. Public enablement and mobile acceptance remain separate gates. Read [measured results and controlled rollout](docs/rc5_offline_neural.md); keyword retrieval remains the production fallback. Weights are not in Git.
 
 ## Phase 7 — measured evaluation
 
