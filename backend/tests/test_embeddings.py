@@ -1,3 +1,4 @@
+import os
 import json
 import sqlite3
 from pathlib import Path
@@ -12,6 +13,9 @@ from app.ingestion.service import DocumentStore
 
 @pytest.fixture(scope="module")
 def model():
+    if path:=os.getenv("DOCUMIND_TEST_OFFLINE_MODEL"):
+        from app.embeddings.offline import OfflineMiniLM
+        return OfflineMiniLM(path)
     if not (DEFAULT_MODELS/WEIGHTS["int8"][0]).exists():
         pytest.skip("Pinned real model file not downloaded (run embeddings CLI download)")
     return MiniLM()

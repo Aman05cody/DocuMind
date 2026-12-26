@@ -5,7 +5,6 @@ from app.ingestion.service import DocumentStore
 from app.embeddings.model import MiniLM
 from app.embeddings.local import VectorStore
 from app.retrieval.search import SearchEngine,pack_context
-from app.retrieval.reranker import CrossEncoder
 
 ROOT=Path(__file__).parent/"retrieval_fixtures"
 
@@ -31,7 +30,10 @@ def evaluate(engine,questions,strategy,candidates):
 def main():
     p=argparse.ArgumentParser();p.add_argument("--without-reranker",action="store_true");a=p.parse_args()
     corpus=json.loads((ROOT/"corpus.json").read_text());qs=json.loads((ROOT/"questions.json").read_text())
-    m=MiniLM();r=None if a.without_reranker else CrossEncoder()
+    m=MiniLM();r=None
+    if not a.without_reranker:
+        from app.retrieval.reranker import CrossEncoder
+        r=CrossEncoder()
     with tempfile.TemporaryDirectory() as tmp:
         s=DocumentStore(Path(tmp)/"eval.db");v=VectorStore(s,m)
         count=0;labels=set()

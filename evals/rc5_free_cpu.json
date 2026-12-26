@@ -1,0 +1,32 @@
+{
+  "method": "Local POSIX child ~10ms runnable/90ms stopped, single BLAS thread; approximation, not Render cgroup or hosted test",
+  "elapsed_seconds": 73.14588300800006,
+  "sampled_peak_rss_mib": 164.8671875,
+  "phases": [
+    {
+      "phase": "startup",
+      "seconds": 9.124343728999975
+    },
+    {
+      "phase": "max_tokens",
+      "texts": 1,
+      "wall_s": 11.12684177899996,
+      "cpu_s": 2.6861863689999996,
+      "peak_rss_mib": 145.51171875
+    },
+    {
+      "phase": "max_tokens",
+      "texts": 2,
+      "wall_s": 12.987187158999973,
+      "cpu_s": 2.075845555000001,
+      "peak_rss_mib": 164.375
+    },
+    {
+      "phase": "max_tokens",
+      "texts": 2,
+      "wall_s": 7.551266779999992,
+      "cpu_s": 0.9803001619999989,
+      "peak_rss_mib": 164.375
+    }
+  ]
+}

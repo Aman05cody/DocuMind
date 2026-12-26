@@ -25,6 +25,7 @@ from app.ingestion.config import IngestionError, Limits
 MAX_ACCOUNTS=20
 MAX_USER_BYTES=10*1024*1024
 MAX_TOTAL_BYTES=150*1024*1024
+NEURAL_INDEX_BATCH=2  # bounded CPU work on free hosting; resumable and idempotent
 SCHEMA="""
 CREATE TABLE IF NOT EXISTS dm_users (
  id text PRIMARY KEY, email text UNIQUE NOT NULL, salt bytea NOT NULL,
@@ -187,22 +188,29 @@ class HostedAccounts:
         return r
 
 class HostedStore:
-    def __init__(self,db,owner):
+    def __init__(self,db,owner,neural=True):
+        self.embedder=db.embedder if neural else None
         self.db=db; self.owner=str(uuid.UUID(owner)); self.limits=Limits(upload_bytes=3*1024*1024,max_documents=12,max_total_chunks=1200)
     def _metadata(self,r):
         if r is None: raise IngestionError("not_found","Document not found")
         r=dict(r);r["warnings"]=json.loads(r["warnings"]);return r
     def _select(self):
-        return """SELECT d.id,d.name,d.mime,d.sha256,d.byte_size,d.status,d.version,d.updated_at,d.error_code,d.warnings,
+        vector_count = ("(SELECT count(*) FROM dm_chunks c JOIN dm_embeddings e ON e.owner=c.owner AND e.chunk_id=c.id "
+                        "WHERE c.owner=d.owner AND c.document_id=d.id AND c.version=d.version AND e.model_key=%s)"
+                        if self.embedder is not None else "0")
+        return f"""SELECT d.id,d.name,d.mime,d.sha256,d.byte_size,d.status,d.version,d.updated_at,d.error_code,d.warnings,
         d.tokenizer_revision,d.chunk_tokens,d.overlap_tokens,
-        (SELECT count(*) FROM dm_chunks c WHERE c.owner=d.owner AND c.document_id=d.id AND c.version=d.version) AS chunk_count
+        (SELECT count(*) FROM dm_chunks c WHERE c.owner=d.owner AND c.document_id=d.id AND c.version=d.version) AS chunk_count,
+        {vector_count} AS embedded_count
         FROM dm_documents d WHERE d.owner=%s"""
+    def _select_args(self):
+        return (self.embedder.model_key,self.owner) if self.embedder is not None else (self.owner,)
     def list(self):
         with self.db.pool.connection() as c:
-            return [self._metadata(r) for r in c.execute(self._select()+" ORDER BY d.updated_at DESC",(self.owner,))]
+            return [self._metadata(r) for r in c.execute(self._select()+" ORDER BY d.updated_at DESC",self._select_args())]
     def get(self,doc):
         with self.db.pool.connection() as c:
-            return self._metadata(c.execute(self._select()+" AND d.id=%s",(self.owner,doc)).fetchone())
+            return self._metadata(c.execute(self._select()+" AND d.id=%s",(*self._select_args(),doc)).fetchone())
     def chunks(self,doc):
         with self.db.pool.connection() as c:
             r=c.execute("SELECT status,version FROM dm_documents WHERE owner=%s AND id=%s",(self.owner,doc)).fetchone()
@@ -236,14 +244,8 @@ class HostedStore:
             blocks,warnings=_parse(ext,data,self.limits)
             chunks=chunk_blocks(blocks,self.limits)
             ids=[str(uuid.uuid4()) for _ in chunks]
-            vectors=None
-            if self.db.embedder is not None:
-                try:
-                    vectors=self.db.embedder.encode([ch.text for ch in chunks])
-                    if vectors.shape!=(len(chunks),384) or not np.isfinite(vectors).all() or not np.allclose(np.linalg.norm(vectors,axis=1),1,atol=1e-4):
-                        raise ValueError("Invalid model output")
-                except Exception:
-                    raise IngestionError("embedding_failed","Neural embedding generation failed; reprocess later") from None
+            # Keyword readiness is independent of neural inference. Long files must
+            # not exceed proxy deadlines or become unreadable if the encoder fails.
             with self.db.pool.connection() as c:
                 c.execute("SELECT id FROM dm_users WHERE id=%s FOR UPDATE",(self.owner,))
                 r=c.execute("SELECT job_token FROM dm_documents WHERE owner=%s AND id=%s FOR UPDATE",(self.owner,doc)).fetchone()
@@ -254,9 +256,6 @@ class HostedStore:
                 with c.cursor() as cur:
                     cur.executemany("INSERT INTO dm_chunks VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",[
                         (self.owner,cid,doc,version,ch.ordinal,ch.block_index,ch.text,ch.page_start,ch.page_end,json.dumps(ch.section_path),ch.char_start,ch.char_end,ch.token_count,ch.text_sha256) for cid,ch in zip(ids,chunks)])
-                    if vectors is not None:
-                        cur.executemany("INSERT INTO dm_embeddings(owner,chunk_id,model_key,embedding) VALUES(%s,%s,%s,%s::vector)",[
-                            (self.owner,cid,self.db.embedder.model_key,json.dumps(v.tolist())) for cid,v in zip(ids,vectors)])
                 c.execute("""UPDATE dm_documents SET status='ready',error_code=NULL,warnings=%s,updated_at=%s,
                 tokenizer_revision=%s,chunk_tokens=%s,overlap_tokens=%s WHERE owner=%s AND id=%s AND job_token=%s""",
                 (json.dumps(warnings),time.time(),TOKENIZER_REVISION,self.limits.chunk_tokens,self.limits.overlap_tokens,self.owner,doc,token))
@@ -264,6 +263,43 @@ class HostedStore:
             with self.db.pool.connection() as c:
                 if c.execute("UPDATE dm_documents SET status='failed',error_code=%s,updated_at=%s WHERE owner=%s AND id=%s AND job_token=%s",(exc.code,time.time(),self.owner,doc,token)).rowcount:
                     c.execute("DELETE FROM dm_chunks WHERE owner=%s AND document_id=%s",(self.owner,doc))
+        return self.get(doc)
+    def index_missing(self,doc):
+        """Add one bounded batch for this owner and current immutable document version.
+        Never delete/rechunk/overwrite original data, history, or other model versions.
+        """
+        embedder=self.embedder
+        if embedder is None: raise IngestionError("neural_unavailable","Neural indexing is not configured")
+        model_key=embedder.model_key
+        with self.db.pool.connection() as c:
+            meta=c.execute("SELECT status,version FROM dm_documents WHERE owner=%s AND id=%s",(self.owner,doc)).fetchone()
+            if not meta: raise IngestionError("not_found","Document not found")
+            if meta["status"]!="ready": raise IngestionError("not_ready","Document is not ready")
+            version=meta["version"]
+            rows=c.execute("""SELECT ch.id,ch.text,ch.text_sha256 FROM dm_chunks ch
+                WHERE ch.owner=%s AND ch.document_id=%s AND ch.version=%s
+                AND NOT EXISTS (SELECT 1 FROM dm_embeddings e WHERE e.owner=ch.owner AND e.chunk_id=ch.id AND e.model_key=%s)
+                ORDER BY ch.ordinal LIMIT %s""",(self.owner,doc,version,model_key,NEURAL_INDEX_BATCH)).fetchall()
+        if not rows: return self.get(doc)
+        try:
+            vectors=embedder.encode([row["text"] for row in rows])
+            if vectors.shape!=(len(rows),384) or not np.isfinite(vectors).all() or not np.allclose(np.linalg.norm(vectors,axis=1),1,atol=1e-4):
+                raise ValueError("Invalid model output")
+        except Exception:
+            raise IngestionError("embedding_failed","Neural indexing paused. Keyword search remains available; retry indexing later.") from None
+        with self.db.pool.connection() as c:
+            current=c.execute("SELECT status,version FROM dm_documents WHERE owner=%s AND id=%s FOR UPDATE",(self.owner,doc)).fetchone()
+            if not current or current["status"]!="ready" or current["version"]!=version:
+                raise IngestionError("stale_version","Document changed while indexing; retry on current version")
+            actual=c.execute("""SELECT id,text_sha256 FROM dm_chunks
+                WHERE owner=%s AND document_id=%s AND version=%s AND id=ANY(%s)""",
+                (self.owner,doc,version,[row["id"] for row in rows])).fetchall()
+            if {r["id"]:r["text_sha256"] for r in actual}!={r["id"]:r["text_sha256"] for r in rows}:
+                raise IngestionError("stale_version","Passages changed while indexing")
+            with c.cursor() as cur:
+                cur.executemany("""INSERT INTO dm_embeddings(owner,chunk_id,model_key,embedding)
+                    VALUES(%s,%s,%s,%s::vector) ON CONFLICT(owner,chunk_id,model_key) DO NOTHING""",
+                    [(self.owner,row["id"],model_key,json.dumps(v.tolist())) for row,v in zip(rows,vectors)])
         return self.get(doc)
     def _available(self,r):
         if not r: raise IngestionError("not_found","Document not found")
@@ -281,13 +317,13 @@ class HostedStore:
             r=c.execute("SELECT status,updated_at FROM dm_documents WHERE owner=%s AND id=%s FOR UPDATE",(self.owner,doc)).fetchone();self._available(r)
             c.execute("DELETE FROM dm_documents WHERE owner=%s AND id=%s",(self.owner,doc))
             c.execute("DELETE FROM dm_history WHERE owner=%s",(self.owner,))
-    def snapshot(self,f):
+    def snapshot(self,f,include_vectors=True):
         sql="""SELECT c.id AS chunk_id,c.document_id,c.version,c.ordinal,c.block_index,c.char_start,c.char_end,
         c.text,c.page_start,c.page_end,c.section_path,d.name,d.mime,{vector} FROM dm_chunks c JOIN dm_documents d
         ON d.owner=c.owner AND d.id=c.document_id {join} WHERE c.owner=%s AND d.status='ready' AND d.version=c.version"""
-        if self.db.embedder is not None:
+        if include_vectors and self.embedder is not None:
             sql=sql.format(vector="e.embedding::text AS vector",join="LEFT JOIN dm_embeddings e ON e.owner=c.owner AND e.chunk_id=c.id AND e.model_key=%s")
-            args=[self.db.embedder.model_key,self.owner]
+            args=[self.embedder.model_key,self.owner]
         else:
             sql=sql.format(vector="NULL AS vector",join="")
             args=[self.owner]

@@ -97,8 +97,8 @@ class SearchEngine:
     def __init__(self,vector_store,reranker=None):
         self.store=vector_store;self.model=vector_store.embedder;self.reranker=reranker
 
-    def _snapshot(self, f):
-        if hasattr(self.store.docs,"snapshot"): return self.store.docs.snapshot(f)
+    def _snapshot(self, f, include_vectors=True):
+        if hasattr(self.store.docs,"snapshot"): return self.store.docs.snapshot(f,include_vectors=include_vectors)
         sql="""SELECT c.id AS chunk_id,c.document_id,c.version,c.ordinal,c.block_index,c.char_start,c.char_end,
               c.text,c.page_start,c.page_end,c.section_path,d.name,d.mime,e.vector
               FROM chunks c JOIN documents d ON d.id=c.document_id
@@ -148,7 +148,7 @@ class SearchEngine:
         validate(query,top_k,candidates)
         if strategy not in {"dense","keyword","hybrid","rerank"}:raise ValueError("Unknown retrieval strategy")
         if strategy=="rerank" and self.reranker is None:raise ValueError("Reranker not loaded; select hybrid explicitly")
-        f=filters or Filters(); rows=self._snapshot(f)
+        f=filters or Filters(); rows=self._snapshot(f,include_vectors=strategy!="keyword")
         dense=self._dense(query,rows,candidates) if strategy!="keyword" else []
         keyword=self._keyword(query,rows,candidates) if strategy!="dense" else []
         if strategy=="dense":ranked=dense

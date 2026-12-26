@@ -8,6 +8,10 @@ AI-powered document intelligence and knowledge retrieval platform.
 - [Current production correction and acceptance runbook](docs/production_correction.md)
 - [Historical v1.0 RC architecture and test evidence](docs/phase10_rc.md)
 
+## RC.5 neural candidate (not yet deployed)
+
+Real offline NumPy MiniLM inference, verified pinned weights, owner-scoped pgvector backfill and exact cosine / RRF are implemented and locally validated. Public semantic and hybrid modes remain gated pending actual Render/Neon and authenticated browser acceptance. Read [measured results and controlled rollout](docs/rc5_offline_neural.md); keyword retrieval remains the production fallback. Weights are not in Git.
+
 ## Phase 7 — measured evaluation
 
 Read [verified results and résumé bullet options](docs/phase7_results.md), [security audit](docs/phase7_audit.md), and [raw evaluation evidence](evals/phase7_workspace.json). Historical synthetic evaluation fixtures remain in the repository, separate from production. Private data is uncached. No live LLM accuracy or production performance claims.

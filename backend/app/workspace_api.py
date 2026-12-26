@@ -46,7 +46,7 @@ class Question(BaseModel):
     follow_up: bool = False
     allow_provider: bool = False
 
-def create_app(root=None, verify=None, demo_limit=30, public_only=False, provider_override=None, hosted_db=None, production=False):
+def create_app(root=None, verify=None, demo_limit=30, public_only=False, provider_override=None, hosted_db=None, production=False, neural_owners=None):
     demo_engine = None
     hosted_ready = False
     @asynccontextmanager
@@ -87,6 +87,8 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
         from psycopg_pool import PoolTimeout, TooManyRequests
         accounts=HostedAccounts(hosted_db)
     embedder=getattr(hosted_db,"embedder",None)
+    def neural_enabled(owner):
+        return embedder is not None and owner!="demo" and (neural_owners is None or owner in neural_owners)
     def private_enabled():
         return not public_only and (hosted_db is None or hosted_ready)
     provider = None
@@ -204,7 +206,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
                 return demo
         if hosted_db is not None:
             if not hosted_ready: raise HTTPException(503,"Private storage unavailable")
-            return HostedStore(hosted_db,owner)
+            return HostedStore(hosted_db,owner,neural=neural_enabled(owner))
         ds=DocumentStore(root/"private"/owner/"documents.sqlite")
         with closing(ds._connect()) as c:
             c.execute("CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY, payload TEXT NOT NULL)")
@@ -263,7 +265,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
 
     @app.get("/api/config")
     def config():
-        return {"auth_mode":auth_mode if private_enabled() else "disabled","private_configured":bool(private_enabled() and (verify or accounts is not None or (auth_mode=="local" and len(token)>=24) or (auth_mode=="supabase" and url and key))), "strategy":"hybrid" if embedder is not None and hosted_ready else "keyword","strategies":["keyword","dense","hybrid"] if embedder is not None and hosted_ready else ["keyword"],"generation":"opt_in_groq" if provider else "retrieval_only","storage":"postgresql" if hosted_ready else "unavailable" if production else "read-only sample" if public_only or hosted_db is not None else "local development","sample_enabled":not production}
+        return {"auth_mode":auth_mode if private_enabled() else "disabled","private_configured":bool(private_enabled() and (verify or accounts is not None or (auth_mode=="local" and len(token)>=24) or (auth_mode=="supabase" and url and key))), "strategy":"hybrid" if embedder is not None and hosted_ready and neural_owners is None else "keyword","strategies":["keyword","dense","hybrid"] if embedder is not None and hosted_ready and neural_owners is None else ["keyword"],"generation":"opt_in_groq" if provider else "retrieval_only","storage":"postgresql" if hosted_ready else "unavailable" if production else "read-only sample" if public_only or hosted_db is not None else "local development","sample_enabled":not production}
 
     @app.get("/api/{scope}/documents")
     def documents(scope:str, request:Request):
@@ -304,6 +306,14 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
             with lock: return ds.add(name, bytes(data))
         return await run_in_threadpool(add)
 
+    @app.post("/api/{scope}/documents/{doc}/index")
+    def index_document(scope:str,doc:str,request:Request):
+        owner,ds=access(request,scope,True,True)
+        if hosted_db is None or not neural_enabled(owner): raise HTTPException(503,"Neural indexing is not configured")
+        # Inference occurs outside the global API lock or PostgreSQL transaction.
+        # The encoder serializes activation memory; the DB verifies owner and version.
+        return ds.index_missing(doc)
+
     @app.post("/api/{scope}/documents/{doc}/reprocess")
     def reprocess(scope:str, doc:str, request:Request):
         _,ds=access(request,scope,True,True)
@@ -342,15 +352,15 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
             if owner=="demo":
                 if demo_engine is None: demo_engine=FrozenDemoSearch(VectorStore(ds,LexicalOnly()))
                 engine=demo_engine
-            else: engine=SearchEngine(SimpleNamespace(docs=ds,embedder=embedder or LexicalOnly()) if hosted_db is not None else VectorStore(ds,LexicalOnly()))
+            else: engine=SearchEngine(SimpleNamespace(docs=ds,embedder=embedder if neural_enabled(owner) else LexicalOnly()) if hosted_db is not None else VectorStore(ds,LexicalOnly()))
             try:
                 for doc in query.document_ids: ds.get(doc)
                 f=Filters(tuple(query.document_ids))
                 strategy=query.strategy
                 if strategy!="keyword":
-                    if owner=="demo" or embedder is None: raise HTTPException(503,"Neural retrieval is not configured")
+                    if not neural_enabled(owner): raise HTTPException(503,"Neural retrieval is not configured")
                     if any(row["vector"] is None for row in engine._snapshot(f)):
-                        raise HTTPException(409,"Reprocess unindexed documents before neural retrieval")
+                        raise HTTPException(409,"Index all selected documents for neural retrieval; keyword search is available meanwhile")
                 if query.mode=="search":
                     result={"status":"retrieval_only","sources":engine.search(query.question,strategy=strategy,top_k=query.top_k,filters=f),"notice":f"Ranked {strategy} matches; no LLM answer generated."}
                     for i,s in enumerate(result["sources"]): s["source_id"]=f"S{i+1}"

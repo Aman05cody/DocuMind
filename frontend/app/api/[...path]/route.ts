@@ -3,7 +3,7 @@ export const runtime="nodejs";
 const SESSION="documind_session";
 async function forward(req:NextRequest,{params}:{params:Promise<{path:string[]}>}){
  const {path}=await params,route=path.join("/");
- if(!/^(config|evaluation|auth\/(signup|login|logout|session)|private\/(history(\/[a-f0-9-]{36})?|ask|documents(\/[a-f0-9-]{36}(\/(reprocess|download))?)?))$/.test(route))return Response.json({detail:"Unknown route"},{status:404});
+ if(!/^(config|evaluation|auth\/(signup|login|logout|session)|private\/(history(\/[a-f0-9-]{36})?|ask|documents(\/[a-f0-9-]{36}(\/(reprocess|download|index))?)?))$/.test(route))return Response.json({detail:"Unknown route"},{status:404});
  // State changes made by browsers must be same-origin. Non-browser bearer clients are permitted without cookies.
  const session=req.cookies.get(SESSION)?.value,origin=req.headers.get("origin");
  let sameOrigin=false;

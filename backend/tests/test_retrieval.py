@@ -1,14 +1,17 @@
+import os
 import pytest
 from app.embeddings.model import MiniLM,DEFAULT_MODELS,WEIGHTS
 from app.embeddings.local import VectorStore
 from app.ingestion.service import DocumentStore
 from app.ingestion.chunking import tokenizer
 from app.retrieval.search import SearchEngine,Filters,reciprocal_rank_fusion,deduplicate,pack_context
-from app.retrieval.reranker import CrossEncoder,ASSETS
 from app.retrieval.hosted import HostedSearch
 
 @pytest.fixture(scope="module")
 def model():
+    if path:=os.getenv("DOCUMIND_TEST_OFFLINE_MODEL"):
+        from app.embeddings.offline import OfflineMiniLM
+        return OfflineMiniLM(path)
     if not (DEFAULT_MODELS/WEIGHTS["int8"][0]).exists():pytest.skip("Download embedding weights")
     return MiniLM()
 
@@ -71,6 +74,9 @@ def test_fusion_dedup():
     assert len(deduplicate([a,b,c]))==2
 
 def test_real_cross_encoder(engine):
+    if os.getenv("DOCUMIND_TEST_OFFLINE_MODEL"):pytest.skip("ONNX reranker excluded from offline runtime")
+    pytest.importorskip("onnxruntime")
+    from app.retrieval.reranker import CrossEncoder,ASSETS
     if not all((DEFAULT_MODELS/name).exists() for name in ASSETS):pytest.skip("Download reranker assets")
     e,_=engine;e.reranker=CrossEncoder()
     result=e.search("water temperature",strategy="rerank")
