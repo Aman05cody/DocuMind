@@ -62,3 +62,14 @@ test("graphics policy preserves fallback for reduced motion, data saver and low-
  assert.equal(graphicsEligible(capable),true);
  for(const hints of [{reducedMotion:true},{saveData:true},{cores:2},{memory:2}])assert.equal(graphicsEligible({...capable,...hints}),false);
 });
+
+import {passageLabel} from "../lib/result-labels.mjs";
+test("empty retrieval receives an explicit no-match message",()=>{
+ assert.equal(passageLabel({status:"insufficient_evidence",sources:[]}),"No matching passages found.");
+ assert.equal(passageLabel({status:"retrieval_only",sources:[]}),"No matching passages found.");
+});
+test("abstention and retrieval-only results never imply answer evidence",()=>{
+ assert.match(passageLabel({status:"insufficient_evidence",sources:[{}]}),/insufficient evidence.*do not establish an answer/);
+ assert.match(passageLabel({status:"retrieval_only",sources:[{}]}),/no AI-generated answer/);
+ assert.match(passageLabel({status:"answered",sources:[{}],answer:"A [S1]"}),/citations in the answer/);
+});
