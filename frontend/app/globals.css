@@ -122,3 +122,15 @@ html[data-theme="light"] .cinematic .landing-copy h1 em{background-image:linear-
 
 .vector-static .static-points{inset:0!important;transform:none!important;opacity:1!important}.vector-static .static-points i{transition:left .6s ease,top .6s ease,opacity .3s,transform .45s;width:6px;height:6px;box-shadow:0 0 10px #b7c4ff88}.stage-2 .static-points:before,.stage-3 .static-points:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 31% 33%,#a48aff20,transparent 18%),radial-gradient(ellipse at 72% 37%,#53e7d422,transparent 19%),radial-gradient(ellipse at 56% 70%,#ffc77818,transparent 19%);pointer-events:none}.stage-3 .static-points:after{content:"";position:absolute;left:60%;top:23%;width:25%;height:29%;border:1px solid #53e7d477;border-radius:50%;box-shadow:0 0 24px #53e7d422;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.vector-static .static-points i{transition:none!important}}
+
+/* Keep the sign-out control reachable at short viewport heights. */
+.shell .sidebar{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.shell .sidebar>*{flex-shrink:0}
+.delete-dialog{margin:auto;width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid var(--line);border-radius:14px;padding:24px;color:#18243b;background:#fff;box-shadow:0 24px 80px #111c3340}
+.delete-dialog::backdrop{background:#0b102799}
+.delete-dialog h2{font-size:20px;font-weight:700;margin:0 0 12px}
+.delete-dialog p{line-height:1.65;overflow-wrap:anywhere}
+.delete-dialog-actions{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:20px}
+.delete-dialog-actions .btn{min-height:44px}
+.delete-dialog .destructive{background:#b42336;color:#fff}
+html[data-theme="dark"] .delete-dialog{background:#20223b;color:#f0effb;border-color:#35374d}

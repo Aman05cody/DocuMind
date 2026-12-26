@@ -22,6 +22,6 @@ export function DemoWorkspace({compact=false}:{compact?:boolean}) {
       <p className="demo-notice">{result.length?"Exact source passages, not an AI-generated answer.":"The sample does not contain enough matching evidence. Try another question."}</p>
       {result.slice(0,compact?1:3).map(s=><div key={s.id} className="demo-evidence"><button onClick={()=>setActive(active===s.id?null:s.id)} aria-expanded={active===s.id} className="demo-source"><span className="citation">{s.id}</span><strong>{s.title}</strong><ChevronRight size={17}/></button><p>{s.text}</p>{active===s.id&&<div className="demo-inspector"><strong>Source evidence · {demoDocument.name}</strong><p>{s.text}</p>{!compact&&<a href={"#document-"+s.id}>Locate in full document</a>}</div>}</div>)}
     </article>
-    {compact?<Link className="preview-link" href="/demo">Open the live demo <ArrowUpRight size={16}/></Link>:<p className="demo-notice">The sample search runs in your browser. Nothing is uploaded, saved, or sent to Groq. <Link href="/signup">Create an account to use your own files.</Link></p>}
+    {compact?null:<p className="demo-notice">The sample search runs in your browser. Nothing is uploaded, saved, or sent to Groq. <Link href="/signup">Create an account to use your own files.</Link></p>}
   </div>;
 }

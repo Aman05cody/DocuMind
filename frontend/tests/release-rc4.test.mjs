@@ -39,3 +39,26 @@ test("guest demo retrieves real fictional passages without auth or a network cal
  assert.deepEqual(searchDemo("What is the orbital mass of Neptune?"),[]);
  assert.deepEqual(searchDemo(""),[]);
 });
+
+import {readRetrievalPreference,writeRetrievalPreference,effectiveRetrieval,RETRIEVAL_MODES} from "../lib/retrieval-preference.mjs";
+test("retrieval preference survives temporary unavailability and reload",()=>{
+ const memory=new Map(),storage={getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)};
+ assert.equal(readRetrievalPreference(storage),"keyword");
+ writeRetrievalPreference(storage,"hybrid");
+ assert.equal(readRetrievalPreference(storage),"hybrid");
+ assert.equal(effectiveRetrieval(readRetrievalPreference(storage),RETRIEVAL_MODES,false),"keyword");
+ assert.equal(effectiveRetrieval(readRetrievalPreference(storage),RETRIEVAL_MODES,true),"hybrid");
+ assert.equal(effectiveRetrieval("dense",["keyword"],true),"keyword");
+ writeRetrievalPreference(storage,"invalid");assert.equal(readRetrievalPreference(storage),"hybrid");
+});
+test("retrieval preferences are nonessential when browser storage is blocked",()=>{
+ const storage={getItem(){throw Error("blocked")},setItem(){throw Error("blocked")}};
+ assert.equal(readRetrievalPreference(storage),"keyword");assert.doesNotThrow(()=>writeRetrievalPreference(storage,"dense"));
+});
+
+import {graphicsEligible} from "../lib/graphics-policy.mjs";
+test("graphics policy preserves fallback for reduced motion, data saver and low-power devices",()=>{
+ const capable={reducedMotion:false,saveData:false,cores:8,memory:8};
+ assert.equal(graphicsEligible(capable),true);
+ for(const hints of [{reducedMotion:true},{saveData:true},{cores:2},{memory:2}])assert.equal(graphicsEligible({...capable,...hints}),false);
+});

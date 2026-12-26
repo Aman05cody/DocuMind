@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import type {WebGLRenderer} from "three";
+import {graphicsEligible} from "@/lib/graphics-policy.mjs";
 
 // An original illustrative projection, never actual account embeddings or documents.
 const labels=["Document","Passages","Semantic space","Source evidence"];
@@ -17,16 +18,22 @@ function fallbackPoint(i:number,stage:number){
 }
 function eligible(){
  const hints=navigator as Navigator & {deviceMemory?:number;connection?:{saveData?:boolean}};
- return !matchMedia("(prefers-reduced-motion: reduce)").matches && !hints.connection?.saveData && (navigator.hardwareConcurrency||4)>=4 && (hints.deviceMemory??4)>=4;
+ return graphicsEligible({reducedMotion:matchMedia("(prefers-reduced-motion: reduce)").matches,saveData:hints.connection?.saveData,cores:navigator.hardwareConcurrency,memory:hints.deviceMemory});
 }
 export default function VectorScene({stage,onStage}:{stage:number;onStage:(stage:number)=>void}){
  const host=useRef<HTMLDivElement>(null),sceneHost=useRef<HTMLDivElement>(null),stageRef=useRef(stage);
  const [active,setActive]=useState(false),[ready,setReady]=useState(false);
  useEffect(()=>{stageRef.current=stage},[stage]);
  useEffect(()=>{
-  if(!host.current||!eligible())return;
-  const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setActive(true);observer.disconnect()}},{rootMargin:"100px"});
-  observer.observe(host.current);return()=>observer.disconnect();
+  if(!host.current)return;
+  const motion=matchMedia("(prefers-reduced-motion: reduce)");
+  let observer:IntersectionObserver|undefined;
+  const update=()=>{observer?.disconnect();if(!eligible()){setActive(false);setReady(false);return}
+   observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setActive(true);observer?.disconnect()}},{rootMargin:"100px"});
+   if(host.current)observer.observe(host.current);
+  };
+  update();motion.addEventListener("change",update);
+  return()=>{observer?.disconnect();motion.removeEventListener("change",update)};
  },[]);
  useEffect(()=>{
   if(!active||!sceneHost.current)return;
@@ -35,7 +42,13 @@ export default function VectorScene({stage,onStage}:{stage:number;onStage:(stage
   const begin=async()=>{
    const T=await import("three"); if(cancelled)return;
    let renderer:WebGLRenderer;
-   try{renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"})}catch{return}
+   try{
+    // Probe the actual context once; unavailable WebGL stays on the existing illustration.
+    const canvas=document.createElement("canvas");
+    const context=canvas.getContext("webgl2",{alpha:true,antialias:true,powerPreference:"low-power"});
+    if(!context)return;
+    renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true,powerPreference:"low-power"});
+   }catch{return}
    if(cancelled){renderer.dispose();return}
    renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0x081225,0);renderer.outputColorSpace=T.SRGBColorSpace;
    const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.1,60);camera.position.set(0,0,10.2);
