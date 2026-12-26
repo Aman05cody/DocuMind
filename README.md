@@ -1,16 +1,16 @@
 # DocuMind
 AI-powered document intelligence and knowledge retrieval platform.
 
-**v1.0 RC.4 — public guest demo and private account frontend update.** The existing Vercel frontend and Render API use Neon PostgreSQL for accounts, sessions, documents, passages and history. The guest demo performs bounded read-only retrieval over a single fictional document in the browser; the private workspace remains authenticated. Connection recovery validates each checked-out PostgreSQL connection and retries transient auth transactions once, safely handling a lost commit acknowledgement. Release verification remains in progress.
+**v1.0 RC.5 — live private neural RAG and cinematic frontend.** The existing Vercel frontend and Render API use Neon PostgreSQL for accounts, sessions, documents, passages and history. The guest demo performs bounded read-only retrieval over a single fictional document in the browser; the private workspace remains authenticated. Connection recovery validates each checked-out PostgreSQL connection and retries transient auth transactions once, safely handling a lost commit acknowledgement. Core hosted RC.5 is live; remaining release acceptance checks are documented below.
 
 - Frontend: https://documind-app-v2.vercel.app/
 - API: https://documind-api-cyx4.onrender.com/health
 - [Current production correction and acceptance runbook](docs/production_correction.md)
 - [Historical v1.0 RC architecture and test evidence](docs/phase10_rc.md)
 
-## RC.5 neural candidate — hosted canary verified
+## RC.5 — public neural RAG verified
 
-Real offline NumPy MiniLM inference, verified pinned weights, owner-scoped pgvector backfill, exact cosine and reciprocal rank fusion (RRF) are implemented. Hosted Render/Neon canary and real desktop preview verified persistent normalized 384-dimensional vectors, semantic and hybrid retrieval, grounded Groq citations, insufficient evidence, account separation and restart persistence. All users retain keyword retrieval, and per-document semantic indexing must complete before semantic/hybrid search. Public enablement and mobile acceptance remain separate gates. Read [measured results and controlled rollout](docs/rc5_offline_neural.md); keyword retrieval remains the production fallback. Weights are not in Git.
+Real offline NumPy MiniLM inference, verified pinned weights, owner-scoped pgvector backfill, exact cosine and reciprocal rank fusion (RRF) are implemented. Hosted Render/Neon canary and real desktop preview verified persistent normalized 384-dimensional vectors, semantic and hybrid retrieval, grounded Groq citations, insufficient evidence, account separation and restart persistence. All users retain keyword retrieval, and per-document semantic indexing must complete before semantic/hybrid search. Public neural access is enabled and the canonical desktop browser verified both semantic and hybrid Groq answers with clickable citations. Authenticated mobile, live WebGL rendering, post-fix natural cold-start recovery and current browser re-login still require acceptance; see the release evidence. Read [measured results and controlled rollout](docs/rc5_offline_neural.md); keyword retrieval remains the production fallback. Weights are not in Git.
 
 ## Phase 7 — measured evaluation
 

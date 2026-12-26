@@ -1,6 +1,8 @@
 # DocuMind — project status
-Updated: 2026-12-23
-Current phase: **8 continuation (0.9.0): improved local private workspace; public sample frontend/backend live and desktop retrieval/source inspection verified.**
+Updated: 2026-12-26
+Current phase: **RC.5 public neural RAG and cinematic frontend live. Desktop core acceptance verified; mobile and remaining release checks pending.**
+
+The older phase records below are historical, not descriptions of current production.
 
 ## Completed
 - Phase 1: architecture/schema/API/security design, project repo, health endpoint.
@@ -90,3 +92,16 @@ Render deployment of candidate commit `20f73781e05681a4b3e6bb00237b19c399c16066`
 ### RC.5 hosted neural canary — verified 26 December 2026
 - Actual Vercel preview and Render served real MiniLM indexing, dense and hybrid search. Neon confirmed 3 owner-scoped 384-dimensional unit vectors with the pinned model key. Dense paraphrase S1 correct; hybrid real Groq answer and clickable S1 correct; insufficient evidence for another synthetic account's question and reverse keyword isolation confirmed. After Render controlled redeploy, 3/3 index and chat persisted; synthetic Aurora document deletion removed its documents, chunks and vectors (0/0/0). Sampled hosted peak during the workload 87.02 MiB of 512 MiB; no hosted latency percentile available. See [hosted evidence](docs/rc5_offline_neural.md).
 - Original cinematic Three.js/GSAP frontend candidate added; preserves authentication requirements and uses visible, bounded, per-owner semantic indexing; no fake vectors or automatic sample input. Public semantic capability and release still gated until production rollout. Natural cold-start retest, authenticated mobile and latest release logout/relogin remain pending; portfolio and learning files do not yet constitute a final release.
+
+## RC.5 public production release — 2026-12-26
+
+- Deployed code commit: `594bcafb792e586318774a7636ef1fba500051b8` (main); Render deployment `dep-dcnsnr7b9u1s73d5a8h0`; Vercel production deployment `3Xkw65gAweeibhRLCjLYNtdUqzKT`. Canonical https://documind-app-v2.vercel.app/; API https://documind-api-cyx4.onrender.com.
+- Actual production config: accounts, PostgreSQL, sample disabled in private mode, keyword/dense/hybrid, explicit opt-in Groq. Public neural flag enabled only after real hosted canary inference and retrieval passed; keyword remains available. An independent read-only guest experience does not seed private libraries.
+- Canonical desktop: existing synthetic Boreal document indexed from 0/2 to 2/2; Neon verified two current-version 384-dimensional vectors, norms 0.9999999702–1.0. Semantic + Groq answered “The kitchen makes purple noodles on Thursdays.” Clicked S1 to open the matching passage. After public flag rollout, hybrid + Groq answered the locker-code question correctly (LEMON-82) with S1. Authenticated library and source inspector were inspected in the real browser; logout and direct protected workspace navigation redirected to login.
+- Preview canary verified Aurora upload, 3/3 actual embeddings, semantic paraphrase, hybrid Groq, insufficient evidence, cross-account isolation, and persistence of document, vectors and history after actual Render redeploy. Two synthetic documents removed via UI, all three exact synthetic test accounts removed via scoped Neon transaction. Final counts for those owners: zero accounts, documents, chunks, vectors, history and sessions. No genuine user records affected.
+- New light/dark cinematic frontend deployed, interactive CSS fallback and stage controls verified. Three.js WebGL mode and GSAP motion quality on a supported GPU not browser-verified. Authenticated production mobile and browser re-login after logout were not executed; current authenticated signup, reload persistence and logout passed. Older RC.3/RC.4 live API re-login/expiry and controlled Neon suspend tests are historical. Natural cold-start wake fallback not re-tested after change; free-tier cold starts and quotas remain limitations.
+- Model comparison (synthetic held-out 20 questions): keyword Recall@5 .775 / MRR@5 .750; dense 1.000 / .975; hybrid 1.000 / .825. Local normalized NumPy FP32 model verified against archived reference cosine pairs; sampled hosted workload memory 87.02 MiB of 512 MiB. Do not infer hosted p95 or all-corpus performance.
+- No paid resources or other projects changed. Portfolio update deliberately withheld pending authenticated mobile/re-login acceptance. Resume unchanged.
+
+### Minimal remaining manual acceptance
+On a real mobile device at the canonical URL (also repeat desktop login after logout), create a disposable account with a 12+ character password. Confirm empty library; upload a fictional text or Markdown file; build its semantic index; ask a paraphrased question in Semantic, then Hybrid with Groq consent; open the citation, check no page-width overflow, sign out, log in again and confirm document/history persist. Delete the test document. Try the landing scene with motion enabled on a WebGL device and with reduced motion enabled. Verify cold recovery separately after natural idle; do not force suspend genuine users. Do not share credentials.

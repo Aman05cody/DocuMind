@@ -1,6 +1,6 @@
-# RC.5 candidate — offline neural embeddings (2026-12-26)
+# RC.5 — offline neural embeddings and hosted release (2026-12-26)
 
-**Release gate:** local evidence passed; hosted canary pending. RC.4 remains the production release. No production documents, vectors, configuration or credentials were changed during this candidate's local verification.
+**Current release:** RC.5 is live. The candidate and controlled rollout records below are historical evidence; see the final public production release section for current results and remaining checks.
 
 ## Model and inference
 
@@ -34,7 +34,7 @@ Full local regression before canary gate: 82 passed, 2 skipped. Targeted suite a
 
 Reproduce from backend using public requirements and pytest; set `DOCUMIND_TEST_OFFLINE_MODEL` to the supplied pinned file. Use `python -m tests.benchmark_offline --help` and `python -m tests.measure_free_cpu --help` (see scripts for CLI options). Optional embedded PG harness: install exact test-only npm packages @electric-sql/pglite@0.6.4 and @electric-sql/pglite-pgvector@0.2.0 in an isolated directory, copy tests/pglite_bridge.mjs there, set `DOCUMIND_TEST_PGLITE_BRIDGE` to its path, and run `pytest tests/test_neural_postgres.py`. No live user data.
 
-## Hosted acceptance gate (pending)
+## Original hosted acceptance runbook (historical)
 
 Use only existing DocuMind Render Free and Neon resources. Candidate branch is for review/canary, not an instruction to enable public neural modes now. Build-time provisioning may use an authorized local model path (`cd backend && python -m app.embeddings.provision_offline --source /path/to/model.safetensors`) or official pinned HTTPS download **only if allowed by the hosting build environment**. The script checks size and digest and atomically publishes. Explicit build command from repository root:
 
@@ -44,7 +44,7 @@ pip install -r backend/requirements-public.txt && cd backend && python -m app.em
 
 No runtime download; no restriction bypass. Leave existing database, auth, Groq and CORS settings intact. Set `DOCUMIND_ENABLE_NEURAL=1`, `DOCUMIND_NEURAL_PUBLIC=0`, and `DOCUMIND_NEURAL_CANARY_OWNERS` to the comma-separated UUIDs of exactly two newly created synthetic accounts. Optional `DOCUMIND_MODEL_PATH` overrides the default local model path. No public capability flag before canary acceptance. If required build access is denied, stop and preserve RC.4. Verify actual hosted cold recovery, memory, bounded inference latencies, empty accounts, extraction/index, Neon pgvector rows, semantic and hybrid questions, Groq answer and cited source, no-evidence handling, cross-owner rejection, reload/logout/login/restart, and synthetic-only cleanup. Verify real authenticated desktop and mobile UI, including citations. If any gate fails, keep keyword fallback and revert candidate deployment. Only after success allow public neural capability and promote frontend; verify public flow again. No new paid infrastructure.
 
-Cinematic changes, final screenshots, portfolio update and private learning package are intentionally deferred until hosted neural acceptance.
+At this historical candidate stage, cinematic changes, final screenshots, portfolio and learning package were deferred until hosted neural acceptance.
 
 ## First controlled Render deployment — 2026-12-26
 
@@ -68,3 +68,16 @@ The candidate `d79832d1cf74b186f159a2f9797b659511ec95c2` passed controlled priva
 
 ### Cinematic frontend candidate
 Original interactive document-to-vector scene uses npm-pinned Three.js (MIT) and GSAP ScrollTrigger (standard no-charge license). The view is an illustrative projection and never reads private input. Lazy WebGL import is gated by visibility, reduced-motion, data saver and device resource hints; static interactive stage controls remain available without WebGL. Offscreen/background animation stops and resources are disposed. The existing real private auth, upload, citation panel, explicit Groq consent and guest separation are retained. No paid resource was created. Public deployment and authenticated mobile acceptance remain separate gates.
+
+## RC.5 public production release — 2026-12-26
+
+- Deployed code commit: `594bcafb792e586318774a7636ef1fba500051b8` (main); Render deployment `dep-dcnsnr7b9u1s73d5a8h0`; Vercel production deployment `3Xkw65gAweeibhRLCjLYNtdUqzKT`. Canonical https://documind-app-v2.vercel.app/; API https://documind-api-cyx4.onrender.com.
+- Actual production config: accounts, PostgreSQL, sample disabled in private mode, keyword/dense/hybrid, explicit opt-in Groq. Public neural flag enabled only after real hosted canary inference and retrieval passed; keyword remains available. An independent read-only guest experience does not seed private libraries.
+- Canonical desktop: existing synthetic Boreal document indexed from 0/2 to 2/2; Neon verified two current-version 384-dimensional vectors, norms 0.9999999702–1.0. Semantic + Groq answered “The kitchen makes purple noodles on Thursdays.” Clicked S1 to open the matching passage. After public flag rollout, hybrid + Groq answered the locker-code question correctly (LEMON-82) with S1. Authenticated library and source inspector were inspected in the real browser; logout and direct protected workspace navigation redirected to login.
+- Preview canary verified Aurora upload, 3/3 actual embeddings, semantic paraphrase, hybrid Groq, insufficient evidence, cross-account isolation, and persistence of document, vectors and history after actual Render redeploy. Two synthetic documents removed via UI, all three exact synthetic test accounts removed via scoped Neon transaction. Final counts for those owners: zero accounts, documents, chunks, vectors, history and sessions. No genuine user records affected.
+- New light/dark cinematic frontend deployed, interactive CSS fallback and stage controls verified. Three.js WebGL mode and GSAP motion quality on a supported GPU not browser-verified. Authenticated production mobile and browser re-login after logout were not executed; current authenticated signup, reload persistence and logout passed. Older RC.3/RC.4 live API re-login/expiry and controlled Neon suspend tests are historical. Natural cold-start wake fallback not re-tested after change; free-tier cold starts and quotas remain limitations.
+- Model comparison (synthetic held-out 20 questions): keyword Recall@5 .775 / MRR@5 .750; dense 1.000 / .975; hybrid 1.000 / .825. Local normalized NumPy FP32 model verified against archived reference cosine pairs; sampled hosted workload memory 87.02 MiB of 512 MiB. Do not infer hosted p95 or all-corpus performance.
+- No paid resources or other projects changed. Portfolio update deliberately withheld pending authenticated mobile/re-login acceptance. Resume unchanged.
+
+### Minimal remaining manual acceptance
+On a real mobile device at the canonical URL (also repeat desktop login after logout), create a disposable account with a 12+ character password. Confirm empty library; upload a fictional text or Markdown file; build its semantic index; ask a paraphrased question in Semantic, then Hybrid with Groq consent; open the citation, check no page-width overflow, sign out, log in again and confirm document/history persist. Delete the test document. Try the landing scene with motion enabled on a WebGL device and with reduced motion enabled. Verify cold recovery separately after natural idle; do not force suspend genuine users. Do not share credentials.
