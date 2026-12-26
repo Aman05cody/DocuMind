@@ -5,6 +5,16 @@ import type {WebGLRenderer} from "three";
 // An original illustrative projection, never actual account embeddings or documents.
 const labels=["Document","Passages","Semantic space","Source evidence"];
 const count=216;
+// Stable deterministic coordinates for the no-WebGL visual; not derived from documents.
+function fallbackPoint(i:number,stage:number){
+ const g=i%3,rand=(n:number)=>{const v=Math.sin((n+7)*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+ const theta=rand(i*3)*Math.PI*2,r=Math.sqrt(rand(i*3+1));
+ const centers=[[31,33],[72,37],[56,70]],center=centers[g];
+ const palettes=["#a48aff","#53e7d4","#ffc778"];
+ if(stage===0)return {left:`${18+(i%12)*2.05}%`,top:`${28+Math.floor(i/12)*8}%`,background:palettes[g],opacity:.16};
+ if(stage===1)return {left:`${24+g*26+(rand(i*3)-.5)*16}%`,top:`${24+rand(i*3+2)*53}%`,background:palettes[g],opacity:.8};
+ return {left:`${center[0]+Math.cos(theta)*r*12}%`,top:`${center[1]+Math.sin(theta)*r*13}%`,background:palettes[g],opacity:stage===3&&g!==1?.32:.9,transform:`scale(${.75+rand(i*3+2)*.8})`};
+}
 function eligible(){
  const hints=navigator as Navigator & {deviceMemory?:number;connection?:{saveData?:boolean}};
  return !matchMedia("(prefers-reduced-motion: reduce)").matches && !hints.connection?.saveData && (navigator.hardwareConcurrency||4)>=4 && (hints.deviceMemory??4)>=4;
@@ -74,10 +84,10 @@ export default function VectorScene({stage,onStage}:{stage:number;onStage:(stage
  return <div className="vector-console" ref={host}>
   <div className="vector-console-top"><span><i/> DOCUMENT → VECTOR</span><span>Illustrative projection</span></div>
   <div className="vector-viewport" aria-label={`${labels[stage]} — illustrative document-to-vector transformation`}>
-   <div className={"vector-static stage-"+stage+(ready?" vector-hidden":"")} aria-hidden="true"><div className="static-doc"><b/><i/><i/><i/><i/><i/></div><div className="static-axis"/><div className="static-points">{Array.from({length:48},(_,i)=><i key={i} style={{left:`${14+(i*37%76)}%`,top:`${12+(i*19%75)}%`,background:["#a48aff","#53e7d4","#ffc778"][i%3]}}/>)}</div></div>
+   <div className={"vector-static stage-"+stage+(ready?" vector-hidden":"")} aria-hidden="true"><div className="static-doc"><b/><i/><i/><i/><i/><i/></div><div className="static-axis"/><div className="static-points">{Array.from({length:84},(_,i)=><i key={i} style={fallbackPoint(i,stage)}/>)}</div></div>
    <div className={"vector-renderer"+(ready?" ready":"")} ref={sceneHost}/>
    <div className="vector-stage-name"><i/>{labels[stage]}</div>
-   {stage>=2&&<div className="vector-axis-caption">3D projection · 384-dimensional vectors</div>}
+   {stage>=2&&<div className="vector-axis-caption">{ready?"3D projection":"2D illustration"} · 384-dimensional vectors</div>}
   </div>
   <div className="vector-controls" role="group" aria-label="Explore neural retrieval stages">{labels.map((label,i)=><button key={label} type="button" aria-pressed={stage===i} onClick={()=>onStage(i)}><small>0{i+1}</small>{label}</button>)}</div>
   <p className="vector-caption">{["A document begins as structured text.","Overlapping passages preserve local context.","MiniLM encodes passages into 384 normalized values. Related meanings can be nearby in vector space.","A query retrieves ranked passages. Citations link the answer to the original evidence."][stage]}</p>
