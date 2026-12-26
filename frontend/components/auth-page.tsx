@@ -18,7 +18,7 @@ export function AuthPage({signup=false}:{signup?:boolean}){
   setAvailable("checking");setElapsed(0);
   const progress=setInterval(()=>setElapsed(Math.min(85,Math.floor((Date.now()-started)/1000))),1000);
   async function check(){
-   let attempt=0;
+   let attempt=0,wakeRequested=false;
    while(!controller.signal.aborted&&Date.now()-started<READINESS_WINDOW_MS){
     const remaining=READINESS_WINDOW_MS-(Date.now()-started);
     try{
@@ -30,6 +30,13 @@ export function AuthPage({signup=false}:{signup?:boolean}){
      }
     }catch{}
     if(controller.signal.aborted)return;
+    // One credential-free request to the ordinary public health endpoint can
+    // initiate a Render cold start directly from the visitor's browser.
+    // Never send account data, use it as an auth signal, or keep the service awake.
+    if(!wakeRequested&&location.hostname==="documind-app-v2.vercel.app"){
+      wakeRequested=true;
+      void fetch("https://documind-api-cyx4.onrender.com/health",{mode:"no-cors",credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store",signal:AbortSignal.any([controller.signal,AbortSignal.timeout(Math.min(60000,remaining))])}).catch(()=>{});
+    }
     await new Promise<void>(resolve=>{
       const id=setTimeout(resolve,Math.min(readinessDelay(attempt++),Math.max(0,READINESS_WINDOW_MS-(Date.now()-started))));
       controller.signal.addEventListener("abort",()=>{clearTimeout(id);resolve()},{once:true});
@@ -64,7 +71,7 @@ export function AuthPage({signup=false}:{signup?:boolean}){
    <h1>{signup?"Create your workspace":"Welcome back"}</h1>
    <p>{signup?"Create an account with an email and password.":"Sign in to open your document library."}</p>
    {available==="checking"&&<div className="readiness" role="status"><strong>{elapsed>3?"The service is starting up…":"Checking account service…"}</strong><p>Automatically checking for up to 85 seconds. You can fill in the form while we wait.</p><progress aria-label="Connection check time" value={elapsed} max={85}/><small>{elapsed}s elapsed</small></div>}
-   {available==="unavailable"&&<div className="alert" role="status">The service is taking longer than expected. Try submitting again or restart the connection check. <button type="button" onClick={()=>setRetry(n=>n+1)}>Retry connection</button></div>}
+   {available==="unavailable"&&<div className="alert" role="status">The free server can take longer to wake up. Your form is preserved. <button type="button" onClick={()=>setRetry(n=>n+1)}>Retry connection</button>{typeof window!=="undefined"&&location.hostname==="documind-app-v2.vercel.app"&&<> · <a href="https://documind-api-cyx4.onrender.com/health" target="_blank" rel="noopener noreferrer">Open backend status</a></>}</div>}
    <form noValidate onSubmit={submit}>
     <div><label htmlFor="auth-email">Email address</label><input id="auth-email" type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} onBlur={()=>setTouched(t=>({...t,email:true}))} placeholder="you@example.com" aria-invalid={touched.email&&!!errors.email} aria-describedby={touched.email&&errors.email?"email-error":undefined}/>{touched.email&&errors.email&&<p className="field-error" id="email-error">{errors.email}</p>}</div>
     <div><label htmlFor="auth-password">Password</label><div className="password-field"><input id="auth-password" type={show?"text":"password"} value={password} required maxLength={128} autoComplete={signup?"new-password":"current-password"} onChange={e=>setPassword(e.target.value)} onBlur={()=>setTouched(t=>({...t,password:true}))} placeholder={signup?"At least 12 characters":"Your password"} aria-invalid={touched.password&&!!errors.password} aria-describedby={touched.password&&errors.password?"password-error":undefined}/><button type="button" aria-label={show?"Hide password":"Show password"} aria-pressed={show} onClick={()=>setShow(!show)}>{show?<EyeOff size={18}/>:<Eye size={18}/>}</button></div>{touched.password&&errors.password&&<p className="field-error" id="password-error">{errors.password}</p>}</div>

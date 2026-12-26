@@ -121,6 +121,9 @@ def test_neural_backfill_is_additive_owner_version_scoped(tmp_path):
     with TestClient(create_app(tmp_path,hosted_db=db,production=True,neural_owners={allowed})) as c:
         a,b=login(c,ea),login(c,eb)
         assert c.get("/api/config").json()["strategies"]==["keyword"]
+        assert c.get("/api/auth/session").status_code==401
+        assert c.get("/api/auth/session",headers=a).json()["strategies"]==["keyword"]
+        assert c.get("/api/auth/session",headers=b).json()["strategies"]==["keyword","dense","hybrid"]
         new=upload(c,a,"unindexed.txt",b"Twenty-five notebooks are in cabinet Kappa.")
         assert c.post("/api/private/documents/"+new["id"]+"/index",headers=a).status_code==503
         assert question(c,a,[new["id"]],"dense").status_code==503

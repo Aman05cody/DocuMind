@@ -26,17 +26,17 @@ export default function Home(){
  useEffect(()=>{
   let cancelled=false;
   async function open(){try{
-   const v=await api<{email?:string}>("auth/session");
+   const v=await api<{email?:string;strategies?:string[]}>("auth/session");
    if(cancelled)return;
    const [c,d,h]=await Promise.all([api<Config>("config"),api<Doc[]>("private/documents"),api<Entry[]>("private/history")]);
-   if(!cancelled){setConfig(c);setDocs(d);setEntries(h);setProfile(v.email||"Private account");setSessionChecking(false);}
+   if(!cancelled){setConfig({...c,strategies:v.strategies??c.strategies});setDocs(d);setEntries(h);setProfile(v.email||"Private account");setSessionChecking(false);}
   }catch(e){if(!cancelled)setSessionError((e as Error).message);}}
   void open();return()=>{cancelled=true};
  },[]);
  async function signOut(){try{await api("auth/logout",{method:"POST"});reset();location.replace("/login");}catch(e){setError((e as Error).message);}}
  function go(p:string){setPage(p);setMenu(false);setDetail(undefined);setSource(undefined);setError("");}
  async function perform(fn:()=>Promise<void>){if(busy)return;const run=epoch.current;setBusy(true);setError("");setNotice("");try{await fn();}catch(e){if(run===epoch.current)setError((e as Error).message)}finally{if(run===epoch.current)setBusy(false)}}
- async function upload(files:FileList|File[]){if(!files.length)return;const run=epoch.current;await perform(async()=>{for(const f of Array.from(files)){if(f.size>3145728)throw Error("Each file must be 3 MiB or smaller.");const result=await new Promise<Doc>((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open("POST","/api/"+scope+"/documents");xhr.setRequestHeader("X-Document-Name",encodeURIComponent(f.name));xhr.upload.onprogress=e=>{if(run===epoch.current&&e.lengthComputable)setProgress(f.name+" · "+Math.round(e.loaded/e.total*100)+"% uploaded");};xhr.upload.onload=()=>{if(run===epoch.current)setProgress(f.name+" · Extracting and indexing…");};xhr.onload=()=>{try{const data=JSON.parse(xhr.responseText);if(xhr.status===401){location.replace("/login");reject(Error("Session expired"));return;}xhr.status>=200&&xhr.status<300?resolve(data):reject(Error(data.detail||"Upload failed"));}catch{reject(Error("Invalid upload response"));}};xhr.onerror=()=>reject(Error("Upload connection interrupted"));xhr.timeout=65000;xhr.ontimeout=()=>reject(Error("Upload timed out"));xhr.send(f);});if(run!==epoch.current)return;setDocs(old=>[result,...old]);}setPage("Documents");setNotice("Upload processing finished. Check each document’s status.");});setProgress("");}
+ async function upload(files:FileList|File[]){if(!files.length)return;const run=epoch.current;await perform(async()=>{for(const f of Array.from(files)){if(f.size>3145728)throw Error("Each file must be 3 MiB or smaller.");const result=await new Promise<Doc>((resolve,reject)=>{const xhr=new XMLHttpRequest();xhr.open("POST","/api/"+scope+"/documents");xhr.setRequestHeader("X-Document-Name",encodeURIComponent(f.name));xhr.upload.onprogress=e=>{if(run===epoch.current&&e.lengthComputable)setProgress(f.name+" · "+Math.round(e.loaded/e.total*100)+"% uploaded");};xhr.upload.onload=()=>{if(run===epoch.current)setProgress(f.name+" · Extracting passages…");};xhr.onload=()=>{try{const data=JSON.parse(xhr.responseText);if(xhr.status===401){location.replace("/login");reject(Error("Session expired"));return;}xhr.status>=200&&xhr.status<300?resolve(data):reject(Error(data.detail||"Upload failed"));}catch{reject(Error("Invalid upload response"));}};xhr.onerror=()=>reject(Error("Upload connection interrupted"));xhr.timeout=65000;xhr.ontimeout=()=>reject(Error("Upload timed out"));xhr.send(f);});if(run!==epoch.current)return;setDocs(old=>[result,...old]);}setPage("Documents");setNotice("Upload processing finished. Check each document’s status.");});setProgress("");}
  async function indexDocument(doc:Doc){const run=epoch.current;stopIndex.current=false;await perform(async()=>{
   let current=doc;
   try{while(run===epoch.current&&!stopIndex.current&&(current.embedded_count??0)<current.chunk_count){

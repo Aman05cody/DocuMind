@@ -257,7 +257,7 @@ def create_app(root=None, verify=None, demo_limit=30, public_only=False, provide
     @app.get("/api/auth/session")
     def session(request:Request):
         owner=principal(request,"private")
-        return {"authenticated":True, **(accounts.profile(owner) if hosted_db is not None else {})}
+        return {"authenticated":True, **(accounts.profile(owner) if hosted_db is not None else {}), "strategies":["keyword","dense","hybrid"] if hosted_ready and neural_enabled(owner) else ["keyword"]}
 
     @app.get("/health")
     def health():
